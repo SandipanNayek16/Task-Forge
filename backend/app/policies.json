@@ -1,0 +1,1 @@
+{"project.view":{"all":["member"]},"project.update":{"all":["owner"]},"project.delete":{"all":["owner"]},"member.manage":{"all":["owner"]},"task.view":{"all":["member"]},"task.create":{"all":["member"]},"task.update":{"all":["member"],"any":["creator","assignee"]},"task.delete":{"all":["owner","todo"]},"task.complete":{"all":["complete"]}}
