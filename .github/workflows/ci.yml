@@ -40,6 +40,8 @@ jobs:
         run: alembic upgrade head
       - name: Run backend test suite
         working-directory: backend
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://taskforge:ci_test_password@localhost:5432/taskforge
         run: python -m pytest -v
       - name: Verify production startup guard
         working-directory: backend

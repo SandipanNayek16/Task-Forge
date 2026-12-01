@@ -11,10 +11,15 @@ def project(s,u,id,lock=False):
     authorize(s,u,'project.view',p)
     return p
 def task(s,u,id,lock=False):
-    t=s.get(Task,id)
+    t=s.scalar(select(Task).where(Task.id==id))
     if not t: raise HTTPException(404,'Task not found')
     p=project(s,u,t.project_id,lock)
-    if lock: s.refresh(t)
+    if lock:
+        # All task mutations lock the project first. Re-read after acquiring that
+        # lock so a concurrent delete or membership change cannot use stale state.
+        t=s.scalar(select(Task).where(Task.id==id).with_for_update())
+        if not t: raise HTTPException(404,'Task not found')
+        if t.project_id != p.id: raise HTTPException(409,'Task project changed')
     authorize(s,u,'task.view',p,t)
     return t,p
 def check_assignee(s,p,id):

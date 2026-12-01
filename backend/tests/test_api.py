@@ -1,8 +1,11 @@
 from fastapi.testclient import TestClient
+from dataclasses import replace
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
 from app.main import app
+import app.main as main_module
+from app.config import settings
 from app.db import Base, db, normalize_database_url
 
 def test_normalize_database_url():
@@ -41,7 +44,7 @@ def test_workflow():
     finally: app.dependency_overrides.clear(); engine.dispose()
 
 def test_refresh_rotation_and_cookies(monkeypatch):
-    monkeypatch.setenv('COOKIE_SECURE', 'true')
+    monkeypatch.setattr(main_module, 'settings', replace(settings, cookie_secure=True))
     engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
     Base.metadata.create_all(engine); Session=sessionmaker(engine,expire_on_commit=False)
     def override():
