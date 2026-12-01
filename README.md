@@ -18,6 +18,17 @@ Browser → Vercel (`https://<your-app>.vercel.app`, React SPA + `/api/:path*` r
 
 Because Vercel rewrites `/api/:path*` to Render, the browser communicates exclusively with the Vercel origin. This preserves same-origin `HttpOnly; Secure; SameSite=Strict` refresh cookies without cross-origin CORS issues.
 
+## Security and data invariants
+
+- `backend/app/config.py` validates environment, database, signing key, cookie, and rate limit settings before the API starts. Cloud deployments must explicitly set `ENVIRONMENT`; production requires PostgreSQL, a strong `JWT_SECRET`, and `COOKIE_SECURE=true`.
+- Authentication and API responses use `Cache-Control: no-store`. Refresh cookies are `HttpOnly`, `Secure` in production, `SameSite=Strict`, and scoped to `/api/v1/auth`.
+- Login, registration, and refresh are rate limited. Limits use the direct socket peer and a one-way hash of the account or session identifier. Forwarded client IP headers are ignored because the deployment proxy chain has not been validated. Limits are process-local; multiple backend replicas do not share counters.
+- Password input is stored exactly as entered. Names, task titles, and email addresses are normalized or validated separately.
+- `policies.json` is validated at startup and denies unknown actions. No RBAC layer is used.
+- Project, task-list, task-detail, and dashboard visibility share one membership rule: a user can see a project and its tasks only while a `project_members` row exists. Project creators are inserted as members. Removing a member requires their assigned tasks to be reassigned first.
+- Task changes and membership changes serialize on the project row before reading task state. This keeps reassignment, member removal, completion checks, and deletion consistent on PostgreSQL. SQLite foreign keys are enabled for local development.
+- Production data is not used by automated tests. CI provisions a disposable PostgreSQL service for migrations and API concurrency coverage.
+
 ---
 
 ## Run Locally (Docker Compose)
@@ -79,7 +90,7 @@ npx tsc --noEmit && npm run build
 3. `backend/app/db.py` automatically normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` for SQLAlchemy + psycopg v3, and enables `pool_pre_ping` + `pool_recycle=300` for serverless connection stability.
 
 ### 2. Backend (Render using Docker)
-1. Push this repository (`SandipanNayek16/TaskForge`) to GitHub.
+1. Push this repository (`SandipanNayek16/Task-Forge`) to GitHub.
 2. In Render, create a **New Blueprint** (or **New Web Service** → Docker) pointing to the repository:
    - `render.yaml` configures `taskforge-api` using `./backend/Dockerfile` with `healthCheckPath: /api/v1/health`.
    - Set `DATABASE_URL` in Render's Environment Variables to your Neon PostgreSQL connection string (marked `sync: false` in `render.yaml` so secrets are never committed).
@@ -155,5 +166,9 @@ npx tsc --noEmit && npm run build
 | `POSTGRES_PASSWORD` | Docker Compose Postgres password | `localdevpassword` | N/A (Neon manages DB) |
 | `DATABASE_URL` | SQLAlchemy connection URL | `sqlite:///./local.db` (Compose sets `db:5432`) | Neon `postgresql://...?sslmode=require` |
 | `JWT_SECRET` | HS256 JWT signing secret | `local-development-only-change-this-secret` | Auto-generated >= 32 chars in Render |
-| `ENVIRONMENT` | `development` or `production` | `development` | `production` |
+| `ENVIRONMENT` | `development`, `test`, or `production` | `development` | `production` |
 | `COOKIE_SECURE` | Sets `Secure` flag on refresh cookie | `false` | `true` |
+| `AUTH_RATE_LIMIT_WINDOW_SECONDS` | Authentication rate-limit window | `60` | `60` |
+| `AUTH_LOGIN_LIMIT` | Per-account login limit per window | `10` | `10` |
+| `AUTH_REGISTER_LIMIT` | Per-email registration limit per window | `5` | `5` |
+| `AUTH_REFRESH_LIMIT` | Per-session refresh limit per window | `30` | `30` |

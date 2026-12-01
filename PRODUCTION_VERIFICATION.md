@@ -1,58 +1,47 @@
-# TaskForge Production Verification Report
+# TaskForge Production Verification
 
-**Date:** 2026-12-01  
-**Frontend (Vercel):** https://frontend-task-forge.vercel.app/  
-**Backend (Render Docker):** https://task-forge-0k5w.onrender.com/  
-**Repository:** https://github.com/SandipanNayek16/Task-Forge  
+**Last checked:** 2026-12-01
+**Frontend:** https://frontend-task-forge.vercel.app/
+**Backend:** https://task-forge-0k5w.onrender.com/
+**Repository:** https://github.com/SandipanNayek16/Task-Forge
 
-## 1. Deployment Verification
-| Check | Target | Result |
+## Current verification
+
+| Check | Result | Evidence |
 |---|---|---|
-| Frontend root | `GET https://frontend-task-forge.vercel.app/` | **PASS** (HTTP 200) |
-| SPA routing fallback | `GET https://frontend-task-forge.vercel.app/projects/nonexistent-spa-route` | **PASS** (HTTP 200 → `/index.html`) |
-| Render health check | `GET https://task-forge-0k5w.onrender.com/api/v1/health` | **PASS** (HTTP 200 `{"success":true,"data":{"status":"healthy"}}`) |
-| Vercel proxy health check | `GET https://frontend-task-forge.vercel.app/api/v1/health` | **PASS** (HTTP 200 `{"success":true,"data":{"status":"healthy"}}`) |
+| Local backend regression suite | Pass | 28 passed; PostgreSQL-only case skips without `TEST_POSTGRES_URL` |
+| Full backend suite with PostgreSQL | Pass | 29 passed in a disposable Docker test container using the Compose PostgreSQL service; CI runs the same test against its isolated PostgreSQL service |
+| Frontend TypeScript and production build | Pass | `npm run build` completed successfully with Vite 6.4.6 |
+| Alembic migrations | Pass | Completed against a unique temporary SQLite database and the Compose PostgreSQL service; no production database was used |
+| Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
+| Frontend root | Pass | Vercel returned HTTP 200 |
+| Backend health through Vercel | Partial | Vercel proxy returned HTTP 200, but its response still had a public cache policy and did not show the new `no-store` header. This indicates the hardening build is not live yet. |
+| Direct Render health | Not verified | Direct request returned HTTP 403 in this check. |
+| Production refresh cookie | Not verified | No production login was attempted because that would require using or creating an account. The prior report recorded a missing `Secure` attribute; recheck after deployment using a designated test account. |
+| Docker Compose health | Pass | `db`, `backend`, and `frontend` all reported healthy. |
+| GitHub Actions | Previous revision passed | Run 46692016090 passed for `989b4d8`. The current changes need their own CI run after push. |
+| Maximum-length mobile layout | Not directly measured | CSS now wraps long text and preserves grid minimum widths; a browser viewport check remains to be completed. |
 
-## 2. Authentication & Cookie Verification (via Vercel Proxy)
-- Invalid login & unauthenticated `/api/v1/projects` access: **PASS** (HTTP 401).
-- Registration (`POST /api/v1/auth/register`) & Login (`POST /api/v1/auth/login`): **PASS** (HTTP 201, 200).
-- `Set-Cookie` attributes: **PARTIAL PASS** — `HttpOnly`, `SameSite=strict`, `Path=/api/v1/auth`, `Max-Age=604800` verified live on both `https://frontend-task-forge.vercel.app/` and `https://task-forge-0k5w.onrender.com/`; **`Secure` attribute is still missing in the live response** (indicating the Render service has not yet redeployed/restarted with `ENVIRONMENT=production` and `COOKIE_SECURE=true`, or is running a pre-`2fda9ea` container).
-- Refresh token rotation (`POST /api/v1/auth/refresh`) & stale refresh token rejection: **PASS** (new token issued, old token rejected with HTTP 401).
-- Browser reload session persistence (`page.reload()` on `/dashboard`): **PASS** (remained authenticated via `HttpOnly` refresh cookie).
-- Logout (`POST /api/v1/auth/logout`) & post-logout reload invalidation: **PASS** (HTTP 204; subsequent `/auth/me`, `/auth/refresh`, and `/dashboard` reload redirect to `/login`).
+## Security decisions and operational limits
 
-## 3. Functional & PBAC Verification (Live Production)
-All checks executed against `https://frontend-task-forge.vercel.app/api/v1` with two test accounts, and all test projects/tasks deleted afterward:
-- Project CRUD (`POST`, `GET`, `PATCH`, `DELETE`) & Membership (`POST /members`): **PASS**.
-- `project.view` (non-member gets 404, member gets 200): **PASS**.
-- `project.update` & `project.delete` (non-owner member gets 403, owner succeeds): **PASS**.
-- `member.manage` (non-owner member gets 403): **PASS**.
-- `task.create` (member gets 201): **PASS**.
-- `task.update` (owner who is neither creator nor assignee gets 403): **PASS**.
-- `task.complete` (incomplete fields rejected with 403; complete task succeeds with 200): **PASS**.
-- `task.delete` (non-owner gets 403; owner on completed task gets 403; owner on `todo` task gets 204): **PASS**.
-- Search, filtering (`status`, `priority`), board view toggle, pagination, and `/dashboard/stats`: **PASS**.
+- Production startup requires an explicit production environment, PostgreSQL `DATABASE_URL`, strong `JWT_SECRET`, and secure refresh cookies. Cloud deployments that omit `ENVIRONMENT` fail startup.
+- API responses are marked `Cache-Control: no-store`. Refresh tokens stay in an HttpOnly cookie; access tokens remain in browser memory.
+- Login, registration, and refresh limits use a one-way hash of the account or session identifier and the direct socket peer. Forwarded client IP headers are ignored until the proxy chain is verified. Counters live in process memory, so they reset on restart and are not shared across backend replicas.
+- Project and task visibility follows membership rows. Owners are members on project creation; task list, task detail, and dashboard paths apply the same membership boundary. An assigned member cannot be removed until their tasks are reassigned.
+- Project locking precedes task locking and task lookup is repeated after lock acquisition. SQLite foreign-key checks are active. No schema change was required, so no new migration was added.
+- Automated tests never connect to the production Neon URL. The CI PostgreSQL URL points only to the job's temporary service.
+- The earlier report listed temporary audit users in Neon. They were intentionally left untouched; no production user or data was deleted during this work.
 
-## 4. Browser DevTools UI/UX & Responsive Audit (`localhost:9222`)
-Executed with headless Chrome `158.0.8127.38` over CDP (`localhost:9222`) on `https://frontend-task-forge.vercel.app/`:
-- **Form validation** (`/register` password mismatch): **PASS** (`[role="alert"]` displayed).
-- **Theme toggle** (Dark ↔ Light): **PASS** (`.shell.light` toggled, background changed from `rgb(16, 17, 20)` to `rgb(245, 245, 249)`).
-- **Empty states** (`/projects` and new project tasks): **PASS**.
-- **Accessibility**: `unlabeledInputs=0` across all tested pages and viewports.
-- **Console / Network**: Only expected `401 POST /api/v1/auth/refresh` before login and after logout; one `net::ERR_ABORTED` when navigating away from `/my-tasks` mid-fetch; zero uncaught JS errors.
-- **Viewport Overflow Checks (`scrollWidth <= innerWidth`)**:
-  - Desktop (`1920 × 1080`): **PASS** (`overflow=false` on Dashboard & Projects)
-  - Laptop (`1366 × 768`): **PASS** (`overflow=false` on Dashboard & Projects)
-  - Tablet (`768 × 1024`): **PASS** (`overflow=false` on Dashboard & Projects)
-  - Mobile (`390 × 844`): **PASS** (`overflow=false` on Dashboard & Projects)
-  - Small mobile (`360 × 800`): **PASS** (`overflow=false` on Dashboard & Projects)
+## Dependency audit
 
-## 5. CI, Local Tests, & Docker Verification
-- **Backend `pytest`**: 21 passed (`test_api.py` + `test_pbac.py`).
-- **Frontend build (`tsc --noEmit && vite build`)**: Exited `0`.
-- **Docker Compose**: Built and verified healthy (`db`, `backend`, `frontend`).
-- **GitHub Actions (`CI`)**: Run `46688330655` (`2fda9ea`) — `completed` / `success`.
+`pip-audit` reports no known backend vulnerabilities after updating FastAPI, Starlette, PyJWT, and pytest. `npm audit` reports two moderate React Router v6 advisories: open redirect handling for untrusted backslash paths and constructor injection in SSR hydration. TaskForge is a client rendered SPA with no SSR hydration, and its navigation paths use fixed routes or server-generated UUIDs. The v6 line has no patched release; npm offers a v7 major upgrade. Vite advisories are resolved. Reassess Router v7 before a future routing upgrade.
 
-## 6. Remaining Limitations / Action Required
-1. **Render Redeploy with `COOKIE_SECURE=true` & `ENVIRONMENT=production`:** Although `2fda9ea` defaults `COOKIE_SECURE=true` when `ENVIRONMENT=production`, live `POST /api/v1/auth/login` on `https://task-forge-0k5w.onrender.com/` still returned `Set-Cookie` without `Secure`. Trigger **Manual Deploy → Deploy latest commit** in Render after confirming `ENVIRONMENT=production` and `COOKIE_SECURE=true` are saved.
-2. **Temporary Audit Accounts in Neon:** Test projects and tasks were deleted, but temporary test user accounts (`159ece8e-662f-406b-a7b2-0fb53a442e87` / `audit_final_1796142400@example.com`, plus earlier `audit_owner_%@example.com`, `audit_member_%@example.com`, `audit_cookie_%@example.com`, `ui_audit_%@example.com`) remain in Neon PostgreSQL pending user approval for transactional SQL cleanup.
+## Post-deployment checks
+
+After GitHub Actions passes and both deployments complete, verify:
+
+1. The Vercel proxy health response includes `Cache-Control: no-store`.
+2. The Render service is healthy and running the new revision.
+3. A designated test account's login response sets `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
+4. Refresh rotates the cookie, rejects the prior token, and logout removes the session.
+5. Existing production records remain intact. Do not run destructive migration or cleanup commands against Neon.
