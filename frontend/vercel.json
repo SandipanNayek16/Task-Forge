@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://taskforge-api.onrender.com/api/:path*"
+      "destination": "https://task-forge-0k5w.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
