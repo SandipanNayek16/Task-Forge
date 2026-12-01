@@ -15,6 +15,9 @@ def digest(token): return hashlib.sha256(token.encode()).hexdigest()
 def verify(password, hashed):
     try: return ph.verify(hashed,password)
     except VerificationError: return False
+def utc(dt: datetime) -> datetime:
+    """Normalize naive (SQLite) or aware (PostgreSQL) datetimes to UTC."""
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 def issue(session):
     now=datetime.now(timezone.utc)
     return jwt.encode(dict(sub=session.user_id,sid=session.id,iat=now,exp=now+timedelta(minutes=15),iss='taskforge',aud='taskforge-api'),SECRET,algorithm='HS256')
@@ -22,7 +25,7 @@ def identity(credentials=Depends(bearer),s=Depends(db)):
     try:
         claims=jwt.decode(credentials.credentials,SECRET,algorithms=['HS256'],issuer='taskforge',audience='taskforge-api',options={'require':['exp','iat','sub','sid']})
         session=s.get(AuthSession,claims['sid'])
-        if not session or session.user_id!=claims['sub'] or session.expires_at.replace(tzinfo=timezone.utc)<=datetime.now(timezone.utc): raise ValueError()
+        if not session or session.user_id!=claims['sub'] or utc(session.expires_at)<=datetime.now(timezone.utc): raise ValueError()
         user=s.get(User,session.user_id)
         if not user: raise ValueError()
         return user,session

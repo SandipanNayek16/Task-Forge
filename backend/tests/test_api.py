@@ -3,7 +3,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
 from app.main import app
-from app.db import Base,db
+from app.db import Base, db, normalize_database_url
+
+def test_normalize_database_url():
+    assert normalize_database_url('postgres://user:pass@host/db?sslmode=require') == 'postgresql+psycopg://user:pass@host/db?sslmode=require'
+    assert normalize_database_url('postgresql://user:pass@host/db?sslmode=require') == 'postgresql+psycopg://user:pass@host/db?sslmode=require'
+    assert normalize_database_url('postgresql+psycopg://user:pass@host/db') == 'postgresql+psycopg://user:pass@host/db'
+    assert normalize_database_url('sqlite:///./local.db') == 'sqlite:///./local.db'
 
 def test_workflow():
     engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
@@ -32,4 +38,44 @@ def test_workflow():
         assert a.get('/api/v1/dashboard/stats').json()['data']['completed_tasks']==1
         assert a.post('/api/v1/auth/logout').status_code==204
         assert a.get(path).status_code==401
+    finally: app.dependency_overrides.clear(); engine.dispose()
+
+def test_refresh_rotation_and_cookies(monkeypatch):
+    monkeypatch.setenv('COOKIE_SECURE', 'true')
+    engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
+    Base.metadata.create_all(engine); Session=sessionmaker(engine,expire_on_commit=False)
+    def override():
+        with Session() as s: yield s
+    app.dependency_overrides[db]=override
+    try:
+        client=TestClient(app, base_url='https://testserver')
+        body={'email':'refresh@example.com','password':'password123'}
+        assert client.post('/api/v1/auth/register',json={**body,'name':'Refresh User'}).status_code==201
+        login_res=client.post('/api/v1/auth/login',json=body)
+        assert login_res.status_code==200
+        set_cookie=login_res.headers.get('set-cookie','')
+        assert 'HttpOnly' in set_cookie
+        assert 'SameSite=strict' in set_cookie
+        assert 'Secure' in set_cookie
+        assert 'Path=/api/v1/auth' in set_cookie
+        old_cookie=client.cookies.get('refresh_token')
+        assert old_cookie
+
+        refresh_res=client.post('/api/v1/auth/refresh')
+        assert refresh_res.status_code==200
+        new_access=refresh_res.json()['data']['access_token']
+        new_cookie=client.cookies.get('refresh_token')
+        assert new_cookie and new_cookie!=old_cookie
+
+        # Old refresh token must be rejected after rotation
+        stale=TestClient(app, base_url='https://testserver')
+        stale.cookies.set('refresh_token',old_cookie)
+        assert stale.post('/api/v1/auth/refresh').status_code==401
+
+        # New access token works, and logout revokes both access and refresh
+        client.headers['Authorization']='Bearer '+new_access
+        assert client.get('/api/v1/auth/me').status_code==200
+        assert client.post('/api/v1/auth/logout').status_code==204
+        assert client.get('/api/v1/auth/me').status_code==401
+        assert client.post('/api/v1/auth/refresh').status_code==401
     finally: app.dependency_overrides.clear(); engine.dispose()

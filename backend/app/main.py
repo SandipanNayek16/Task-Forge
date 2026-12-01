@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from .db import db
 from .models import User, Project, Member, Task, AuthSession
 from .schemas import Register, Login, ProjectInput, MemberInput, TaskInput, TaskPatch
-from .security import ph, verify, digest, issue, identity, current
+from .security import ph, verify, digest, issue, identity, current, utc
 from .pbac import authorize, visible_projects
 from .services import serialize, project, task, check_assignee, list_tasks
 logging.basicConfig(level=logging.INFO)
@@ -33,8 +33,10 @@ def health(s=Depends(db)):
 @r.post('/auth/register',status_code=201)
 def register(body:Register,s=Depends(db)):
     u=User(name=body.name,email=body.email.lower(),password_hash=ph.hash(body.password)); s.add(u); s.commit(); return ok(serialize(u))
+def cookie_secure() -> bool:
+    return os.getenv('COOKIE_SECURE','false').lower()=='true'
 def tokens(response,session,raw):
-    response.set_cookie('refresh_token',session.id+'.'+raw,httponly=True,secure=os.getenv('COOKIE_SECURE','false')=='true',samesite='strict',max_age=604800,path='/api/v1/auth')
+    response.set_cookie('refresh_token',session.id+'.'+raw,httponly=True,secure=cookie_secure(),samesite='strict',max_age=604800,path='/api/v1/auth')
     return ok({'access_token':issue(session),'token_type':'bearer'})
 @r.post('/auth/login')
 def login(body:Login,response:Response,s=Depends(db)):
@@ -44,12 +46,13 @@ def login(body:Login,response:Response,s=Depends(db)):
 @r.post('/auth/refresh')
 def refresh(response:Response,refresh_token:str|None=Cookie(None),s=Depends(db)):
     sid,_,raw=(refresh_token or '').partition('.')
+    if not sid or not raw: raise HTTPException(401,'Invalid refresh session')
     session=s.scalar(select(AuthSession).where(AuthSession.id==sid).with_for_update())
-    if not session or not secrets.compare_digest(session.refresh_hash,digest(raw)) or session.expires_at.replace(tzinfo=timezone.utc)<=datetime.now(timezone.utc): raise HTTPException(401,'Invalid refresh session')
+    if not session or not secrets.compare_digest(session.refresh_hash,digest(raw)) or utc(session.expires_at)<=datetime.now(timezone.utc): raise HTTPException(401,'Invalid refresh session')
     raw=secrets.token_urlsafe(48); session.refresh_hash=digest(raw); s.commit(); return tokens(response,session,raw)
 @r.post('/auth/logout',status_code=204)
 def logout(response:Response,auth=Depends(identity),s=Depends(db)):
-    s.delete(auth[1]); s.commit(); response.delete_cookie('refresh_token',path='/api/v1/auth')
+    s.delete(auth[1]); s.commit(); response.delete_cookie('refresh_token',path='/api/v1/auth',httponly=True,secure=cookie_secure(),samesite='strict')
 @r.get('/auth/me')
 def me(u=Depends(current)): return ok(serialize(u))
 @r.get('/projects')
