@@ -15,11 +15,12 @@
 | Alembic migrations | Pass | Completed against a unique temporary SQLite database and the Compose PostgreSQL service; no production database was used |
 | Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
 | Frontend root | Pass | Vercel returned HTTP 200 |
-| Backend health through Vercel | Partial | Vercel proxy returned HTTP 200, but its response still had a public cache policy and did not show the new `no-store` header. This indicates the hardening build is not live yet. |
+| Backend health through Vercel | Partial | Final post-CI check returned HTTP 200, but the proxied response still had `Cache-Control: public, must-revalidate, max-age=0` instead of `no-store`. The production API response headers do not match the hardened behavior yet. |
 | Direct Render health | Not verified | Direct request returned HTTP 403 in this check. |
 | Production refresh cookie | Not verified | No production login was attempted because that would require using or creating an account. The prior report recorded a missing `Secure` attribute; recheck after deployment using a designated test account. |
 | Docker Compose health | Pass | `db`, `backend`, and `frontend` all reported healthy. |
-| GitHub Actions | Previous revision passed | Run 46692016090 passed for `989b4d8`. The current changes need their own CI run after push. |
+| GitHub Actions | Pass | Run [46703646239](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46703646239) completed successfully for `83670d3`. |
+| Vercel deployment record | Not verified | The Vercel connector required reauthentication. Public endpoint checks confirmed the site responds, but the API cache header indicates the hardened response is not yet live. |
 | Maximum-length mobile layout | Not directly measured | CSS now wraps long text and preserves grid minimum widths; a browser viewport check remains to be completed. |
 
 ## Security decisions and operational limits
@@ -38,7 +39,7 @@
 
 ## Post-deployment checks
 
-After GitHub Actions passes and both deployments complete, verify:
+After the production deployment is confirmed, verify:
 
 1. The Vercel proxy health response includes `Cache-Control: no-store`.
 2. The Render service is healthy and running the new revision.
