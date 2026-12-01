@@ -34,7 +34,8 @@ def health(s=Depends(db)):
 def register(body:Register,s=Depends(db)):
     u=User(name=body.name,email=body.email.lower(),password_hash=ph.hash(body.password)); s.add(u); s.commit(); return ok(serialize(u))
 def cookie_secure() -> bool:
-    return os.getenv('COOKIE_SECURE','false').lower()=='true'
+    default = 'true' if os.getenv('ENVIRONMENT') == 'production' else 'false'
+    return os.getenv('COOKIE_SECURE', default).lower() == 'true'
 def tokens(response,session,raw):
     response.set_cookie('refresh_token',session.id+'.'+raw,httponly=True,secure=cookie_secure(),samesite='strict',max_age=604800,path='/api/v1/auth')
     return ok({'access_token':issue(session),'token_type':'bearer'})
