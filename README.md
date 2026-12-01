@@ -1,54 +1,153 @@
 # TaskForge
 
-A lightweight project management workspace for the ARTH Full Stack Engineer assignment. React + TypeScript, FastAPI, SQLAlchemy, PostgreSQL, Alembic and Docker Compose. No RBAC.
-
-## Run locally
-
-Install Docker Desktop, start it, then run from this directory:
-
-```sh
-cp .env.example .env
-docker compose up --build
-```
-
-On Windows PowerShell use `Copy-Item .env.example .env`. Open http://localhost:3000. Register two accounts to test collaboration. Swagger: http://localhost:8000/docs; ReDoc: http://localhost:8000/redoc. Stop with `docker compose down`; avoid `-v` unless you intend to erase data. The defaults are for local development only.
+A lightweight project management workspace for the ARTH Full Stack Engineer assignment. React + TypeScript, FastAPI, SQLAlchemy, PostgreSQL, Alembic and Docker Compose. Centralized Policy-Based Access Control (PBAC) with no RBAC.
 
 ## Architecture
 
-Browser → Nginx (React SPA and same-origin API proxy) → FastAPI routers → authentication / service helpers / PBAC → SQLAlchemy → PostgreSQL. Alembic applies migrations before the API starts. The database has a persistent Docker volume. The backend is a modular monolith, not distributed microservices. The API entrypoint currently groups route handlers in one module; shared query and authorization logic live separately.
+### Local Development (Docker Compose)
+Browser → Nginx (`localhost:3000`, React SPA + same-origin `/api/` proxy) → FastAPI (`backend:8000`) → PBAC / Services → SQLAlchemy → PostgreSQL 16 (`db:5432`).
 
-## Authorization
+### Production (Vercel + Render + Neon)
+Browser → Vercel (`https://<your-app>.vercel.app`, React SPA + `/api/:path*` rewrite proxy) → Render Docker Web Service (`https://<your-api>.onrender.com`, FastAPI + Uvicorn) → Neon PostgreSQL (`sslmode=require`).
 
-`app/pbac.py` is the centralized decision engine. `policies.json` specifies required and alternative named facts. Unknown actions are denied. Project visibility is scoped through the membership query helper, including task search and dashboard aggregates. Project owners are automatically members. Only owners manage membership, edit or delete projects. Members create tasks. Only current members who are creators or assignees can update tasks. Only the project owner can delete a Todo task. Completion additionally requires a nonblank title and description, priority, due date and an assignee. Completion is checked on the proposed state, after update permission is checked against the original state. Private resources return 404; denied actions on visible resources return 403. The frontend is not an authorization boundary.
+Because Vercel rewrites `/api/:path*` to Render, the browser communicates exclusively with the Vercel origin. This preserves same-origin `HttpOnly; Secure; SameSite=Strict` refresh cookies without cross-origin CORS issues.
 
-## Data model
+---
 
-Users have unique normalized emails and Argon2 password hashes. Projects reference owners. Project members have a composite primary key (project_id, user_id). Tasks reference project, creator and optional assignee; a composite foreign key ensures assignees belong to the project. Status and priority are constrained. Composite indexes support project-scoped filters. Auth sessions hold a hashed refresh secret and expiry. Project deletion removes tasks and memberships in a transaction. Member removal is blocked while any task remains assigned to that member; owners cannot be removed. Project mutations lock the project row in PostgreSQL to serialize membership and task changes.
+## Run Locally (Docker Compose)
 
-## Authentication
+1. Install and start Docker Desktop.
+2. Copy the environment template:
+   - **macOS / Linux:** `cp .env.example .env`
+   - **Windows PowerShell:** `Copy-Item .env.example .env`
+3. Build and start all services:
+   ```sh
+   docker compose up --build
+   ```
+4. Open `http://localhost:3000`. Register two accounts to test multi-user collaboration and PBAC rules.
+   - Swagger UI: `http://localhost:8000/docs`
+   - ReDoc: `http://localhost:8000/redoc`
+   - Health check: `http://localhost:3000/api/v1/health`
+5. Stop services with `docker compose down` (avoid `-v` unless you intend to wipe the PostgreSQL volume).
 
-15-minute signed JWT access tokens are held in browser memory. Seven-day refresh secrets are stored in HttpOnly SameSite=Strict cookies and rotated on refresh; only their hashes are stored in the database. Logout deletes the session, invalidating its access tokens immediately. Production requires HTTPS, COOKIE_SECURE=true and a strong JWT_SECRET. Refresh sessions have a fixed server-side expiry. Concurrent refreshes across browser tabs may require signing in again. No email verification, password reset or rate limiting is implemented; add these before public production deployment.
+---
 
-## API
+## Local Development & Tests (Without Docker)
 
-Prefix `/api/v1`. Interactive OpenAPI documentation is available at `/docs` on the backend. Register/login/logout/refresh/me under `/auth`; project CRUD under `/projects`; member list/add/remove under `/projects/{id}/members`; project task list/create under `/projects/{id}/tasks`; task details/update/delete under `/tasks/{id}`; global task listing under `/tasks`; statistics under `/dashboard/stats`. Task listings accept `search`, `status`, `priority`, `page`, `limit`, and `mine`. Status values: todo, in_progress, completed. Priority: low, medium, high. Responses use success/data or success/error; deletions return 204. Dashboard active projects have at least one unfinished task; pending tasks are Todo or In Progress. Project PATCH currently accepts the complete editable project form. Task PATCH accepts partial updates.
+### Backend
+```sh
+cd backend
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+Run the test suite:
+```sh
+cd backend
+python -m pytest -v
+```
 
-## Environment
+### Frontend
+```sh
+cd frontend
+npm install
+npm run dev
+```
+Vite proxies `/api` requests to `http://localhost:8000`.
+Run type-checking and production build:
+```sh
+cd frontend
+npx tsc --noEmit && npm run build
+```
 
-| Variable | Purpose |
-|---|---|
-| POSTGRES_PASSWORD | Database password (use URL-safe characters for Compose URL) |
-| JWT_SECRET | JWT signing secret |
-| ENVIRONMENT | development or production |
-| COOKIE_SECURE | true for HTTPS |
-| DATABASE_URL | Backend SQLAlchemy URL; Compose supplies this automatically |
+---
 
-## Development and tests
+## Production Deployment
 
-Backend: `cd backend`, create a Python virtual environment, install `pip install -r requirements.txt`, set DATABASE_URL if desired, run `alembic upgrade head`, then `uvicorn app.main:app --reload`. Frontend: `cd frontend`, `npm install`, `npm run dev`; Vite proxies API requests to localhost:8000. SQLite is supported for local development and tests; PostgreSQL is the intended deployment database.
+### 1. Database (Neon PostgreSQL)
+1. Create a project in [Neon](https://neon.tech).
+2. Copy the connection string from the Neon dashboard (e.g. `postgresql://USER:PASSWORD@ep-xxx.region.aws.neon.tech/neondb?sslmode=require`).
+3. `backend/app/db.py` automatically normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` for SQLAlchemy + psycopg v3, and enables `pool_pre_ping` + `pool_recycle=300` for serverless connection stability.
 
-Run `python -m pytest -q` from backend. Tests cover policy allow/deny cases and a multi-user API workflow. GitHub Actions runs tests, frontend build and Docker build on push/PR. The supplied environment verified 19 Python tests; Docker and frontend build could not be executed there because Docker and cached npm dependencies were unavailable. Run both locally before submission. No live deployment is claimed.
+### 2. Backend (Render using Docker)
+1. Push this repository (`SandipanNayek16/TaskForge`) to GitHub.
+2. In Render, create a **New Blueprint** (or **New Web Service** → Docker) pointing to the repository:
+   - `render.yaml` configures `taskforge-api` using `./backend/Dockerfile` with `healthCheckPath: /api/v1/health`.
+   - Set `DATABASE_URL` in Render's Environment Variables to your Neon PostgreSQL connection string (marked `sync: false` in `render.yaml` so secrets are never committed).
+   - `JWT_SECRET` is auto-generated by Render (`generateValue: true`, >= 32 characters).
+   - `ENVIRONMENT=production` and `COOKIE_SECURE=true` are set automatically.
+3. On container startup, `backend/Dockerfile` runs `alembic upgrade head` against Neon and starts Uvicorn on `0.0.0.0:${PORT:-8000}`.
+4. Copy your live Render service URL (e.g. `https://taskforge-api.onrender.com`).
 
-## Trade-offs and scope
+### 3. Frontend (Vercel)
+1. Update `frontend/vercel.json` if your Render URL differs from `https://taskforge-api.onrender.com`:
+   ```json
+   {
+     "rewrites": [
+       { "source": "/api/:path*", "destination": "https://<your-render-service>.onrender.com/api/:path*" },
+       { "source": "/(.*)", "destination": "/index.html" }
+     ]
+   }
+   ```
+2. In Vercel, import `SandipanNayek16/TaskForge` and set:
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** Vite
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Deploy and verify `https://<your-app>.vercel.app/api/v1/health` returns `{"success":true,"data":{"status":"healthy"}}`.
 
-The board is paginated and status changes use the task edit dropdown rather than drag-and-drop. Configurable PBAC, refresh rotation, and CI are included; activity timeline, audit logs, email, Redis and WebSockets are deferred. UI uses custom CSS rather than a component framework to reduce dependencies. The app is a production-oriented assignment baseline, not a hardened public SaaS. Review the source and tests before presenting it. Do not represent generated commits as personal work you performed; AI assistance is allowed by the assignment.
+---
+
+## Production Deployment Checklist
+
+- [ ] `DATABASE_URL` set in Render to Neon PostgreSQL with `?sslmode=require` (never committed to Git).
+- [ ] `JWT_SECRET` in Render is a strong random string of at least 32 characters (`ENVIRONMENT=production` enforces this on startup).
+- [ ] `COOKIE_SECURE=true` is set in Render so the `refresh_token` cookie is `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
+- [ ] `frontend/vercel.json` points `/api/:path*` to the exact live Render HTTPS backend URL.
+- [ ] Alembic migrations (`alembic upgrade head`) ran cleanly against Neon PostgreSQL.
+- [ ] `/api/v1/health` returns HTTP 200 through both Render and Vercel proxy.
+- [ ] Registration, login, `/auth/refresh` rotation, `/auth/logout`, and SPA deep-link refreshes (e.g. `/dashboard`, `/projects/:id`) work on the live Vercel URL.
+- [ ] All PBAC policies (`project.view`, `project.update`, `project.delete`, `member.manage`, `task.view`, `task.create`, `task.update`, `task.delete`, `task.complete`) remain enforced server-side.
+
+---
+
+## Troubleshooting Guide
+
+- **Session does not persist across page reloads in production (401 on `/api/v1/auth/refresh`)**
+  - Ensure `frontend/vercel.json` rewrites `/api/:path*` to your Render backend so the frontend calls `/api/v1/...` on the same Vercel origin.
+  - Ensure `COOKIE_SECURE=true` on Render (HTTPS is required for `Secure` cookies; `false` on HTTP localhost).
+  - Verify `frontend/src/api.ts` uses relative `/api/v1` paths (not a hardcoded cross-origin Render URL).
+- **Render health check fails or container times out**
+  - Verify `backend/Dockerfile` binds to `--port ${PORT:-8000}` (Render injects `PORT`, typically `10000`).
+  - Check Render logs for `alembic upgrade head` errors (usually an invalid `DATABASE_URL` or missing `?sslmode=require`).
+- **`ModuleNotFoundError: No module named 'psycopg2'` with Neon**
+  - Ensure `backend/app/db.py` includes `normalize_database_url` (rewrites `postgresql://` and `postgres://` to `postgresql+psycopg://`).
+- **Backend crashes on startup with `RuntimeError: Set a strong JWT_SECRET`**
+  - When `ENVIRONMENT=production`, `JWT_SECRET` must be at least 32 characters and must not start with `local-development`.
+- **Render free-tier cold start**
+  - Free-tier Render services spin down after inactivity; the first request after idle may take 30–50 seconds while the container wakes up.
+
+---
+
+## Authorization (PBAC)
+
+`backend/app/pbac.py` is the centralized decision engine driven by `backend/app/policies.json`. Unknown actions are denied.
+- Project visibility is scoped to members (`visible_projects`), including task search and dashboard stats. Project owners are automatically added as members.
+- Only owners manage membership, edit projects, or delete projects.
+- Members can create tasks; only current members who are the task creator or assignee can update tasks.
+- Only the project owner can delete a `todo` task.
+- Completing a task (`task.complete`) requires a non-blank title, non-blank description, priority, due date, and an assignee (checked against the proposed state).
+- Private resources return `404`; denied actions on visible resources return `403`.
+
+## Environment Variables
+
+| Variable | Purpose | Local Default | Production |
+|---|---|---|---|
+| `POSTGRES_PASSWORD` | Docker Compose Postgres password | `localdevpassword` | N/A (Neon manages DB) |
+| `DATABASE_URL` | SQLAlchemy connection URL | `sqlite:///./local.db` (Compose sets `db:5432`) | Neon `postgresql://...?sslmode=require` |
+| `JWT_SECRET` | HS256 JWT signing secret | `local-development-only-change-this-secret` | Auto-generated >= 32 chars in Render |
+| `ENVIRONMENT` | `development` or `production` | `development` | `production` |
+| `COOKIE_SECURE` | Sets `Secure` flag on refresh cookie | `false` | `true` |
