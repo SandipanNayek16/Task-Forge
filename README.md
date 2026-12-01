@@ -2,6 +2,12 @@
 
 A lightweight project management workspace for the ARTH Full Stack Engineer assignment. React + TypeScript, FastAPI, SQLAlchemy, PostgreSQL, Alembic and Docker Compose. Centralized Policy-Based Access Control (PBAC) with no RBAC.
 
+## Live Production URLs
+
+- **Frontend (Vercel):** https://frontend-task-forge.vercel.app/
+- **Backend API (Render):** https://task-forge-0k5w.onrender.com/ (Swagger: https://task-forge-0k5w.onrender.com/docs)
+- **Repository (GitHub):** https://github.com/SandipanNayek16/Task-Forge
+
 ## Architecture
 
 ### Local Development (Docker Compose)
