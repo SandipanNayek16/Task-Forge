@@ -142,7 +142,7 @@ function AuthPage({ register = false }: { register?: boolean }) {
         const r = await api('/auth/login', 'POST', f);
         setToken(r.data.access_token);
         setUser((await api('/auth/me')).data);
-        nav('/dashboard');
+        nav('/dashboard', { replace: true });
       }
     } catch (e) {
       E((e as Error).message);
@@ -823,7 +823,7 @@ function ProjectDetail() {
               if (confirm('Delete this project and all of its tasks?'))
                 try {
                   await api('/projects/' + id, 'DELETE');
-                  nav('/projects');
+                  nav('/projects', { replace: true });
                 } catch (e) {
                   E((e as Error).message);
                 }
@@ -913,7 +913,7 @@ function TaskDetail() {
       task={t.data}
       reload={t.reload}
       user={user}
-      back={() => nav('/projects/' + t.data!.project_id)}
+      back={() => nav('/projects/' + t.data!.project_id, { replace: true })}
     />
   ) : t.error ? (
     <Notice error={t.error} />
@@ -1022,11 +1022,11 @@ function App() {
         <Routes>
           <Route
             path="/login"
-            element={user ? <Navigate to="/dashboard" /> : <AuthPage />}
+            element={user ? <Navigate to="/dashboard" replace /> : <AuthPage />}
           />
           <Route
             path="/register"
-            element={user ? <Navigate to="/dashboard" /> : <AuthPage register />}
+            element={user ? <Navigate to="/dashboard" replace /> : <AuthPage register />}
           />
           <Route
             path="*"
@@ -1047,11 +1047,11 @@ function App() {
                         </>
                       }
                     />
-                    <Route path="*" element={<Navigate to="/dashboard" />} />
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
                   </Routes>
                 </Shell>
               ) : (
-                <Navigate to="/login" />
+                <Navigate to="/login" replace />
               )
             }
           />
