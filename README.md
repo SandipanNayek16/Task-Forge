@@ -28,6 +28,7 @@ Because Vercel rewrites `/api/:path*` to Render, the browser communicates exclus
 - Project, task-list, task-detail, and dashboard visibility share one membership rule: a user can see a project and its tasks only while a `project_members` row exists. Project creators are inserted as members. Removing a member requires their assigned tasks to be reassigned first.
 - Task changes and membership changes serialize on the project row before reading task state. This keeps reassignment, member removal, completion checks, and deletion consistent on PostgreSQL. SQLite foreign keys are enabled for local development.
 - Production data is not used by automated tests. CI provisions a disposable PostgreSQL service for migrations and API concurrency coverage.
+- The dashboard export downloads JSON for the signed-in account's visible profile, projects, project members, and tasks. Password hashes, refresh sessions, access tokens, and database credentials are excluded; treat downloaded backups as sensitive files.
 
 ---
 
