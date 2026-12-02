@@ -14,9 +14,13 @@ export default defineConfig({
           warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
           warning.message.includes('"use client"') &&
           warningModule.includes('/node_modules/react-router/');
+        const isClientOnlyLibraryDirective =
+          warning.code === 'MODULE_LEVEL_DIRECTIVE' &&
+          warning.message.includes('"use client"') &&
+          warningModule.includes('/node_modules/');
 
-        // The app is a client-only SPA; this React Router RSC marker is not needed in its bundle.
-        if (isReactRouterClientDirective) return;
+        // These client directives target server-component frameworks; TaskForge is a client-only SPA.
+        if (isReactRouterClientDirective || isClientOnlyLibraryDirective) return;
         defaultHandler(warning);
       },
     },

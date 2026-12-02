@@ -1,5 +1,23 @@
 # TaskForge Production Verification
 
+## Awwwards design branch — local only
+
+The current UI transformation is on `codex/taskforge-awwwards-transformation` and has not been deployed to the production URLs below. Public production endpoint checks describe the previously deployed revision only. Do not treat them as verification of this branch.
+
+Current implementation adds the public landing experience and sample-workspace preview, original brand mark, self-hosted variable fonts, responsive theme controls, command palette, keyboard-accessible Kanban drag-and-drop using server-authoritative updates, and a lazy R3F Forge Engine with a CSS fallback. It preserves the existing authentication/session and API flow. The 3D chunk is intentionally deferred; its measured bundle is about 891 kB minified (238 kB gzip), so a real-device mobile performance review remains a deployment gate.
+
+Local checks for the transformation are recorded below after the latest run. No production credential, account, database, or deployment was used.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Frontend format, tests, build, and dependency audit | Pass with one bundle warning | Prettier check passes; Vitest reports 4/4 passing; TypeScript and Vite production build pass; full `npm audit` reports 0 vulnerabilities. The deferred Forge Engine chunk is 890.58 kB minified / 237.91 kB gzip and triggers Vite's 500 kB advisory. |
+| Backend regression suite | Pass | 29 tests passed against the disposable PostgreSQL 16 Compose database; no production database was used. |
+| Isolated full-stack Compose build | Pass with one bundle warning | Frontend, backend and Postgres start healthy. The QA build reproduces the same deferred Forge Engine size advisory; npm reports 0 vulnerabilities. |
+| Responsive app layouts | Pass | Mobile drawer verified as a vertical full-height navigation; task filters fit at 360, 390 and 430 px. Document/body widths matched viewport at 360, 390, 430, 768, 1024 and 1366 px. At 808 px, dashboard decorative labels are hidden to prevent clipping. |
+| Local workspace workflow | Pass | In isolated QA only: sign-in, project creation/search, task search through the command palette, and pointer drag from Todo to In progress all completed through the API. QA records remain only in the disposable Compose database and are removed during cleanup. |
+| Browser console | Pass with development warning | No browser errors were observed. Two `THREE.Clock` deprecation warnings were captured from an older Vite development preview (port 5173), not the static QA build. |
+| Production verification | Not applicable to this branch | Deployment has not been requested or approved. |
+
 **Last checked:** 2026-12-02
 **Frontend:** https://frontend-task-forge.vercel.app/
 **Backend:** https://task-forge-0k5w.onrender.com/

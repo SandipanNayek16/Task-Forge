@@ -1,6 +1,12 @@
 # TaskForge
 
-A lightweight project management workspace for the ARTH Full Stack Engineer assignment. React + TypeScript, FastAPI, SQLAlchemy, PostgreSQL, Alembic and Docker Compose. Centralized Policy-Based Access Control (PBAC) with no RBAC.
+A project and workflow management workspace for the ARTH Full Stack Engineer assignment. React + TypeScript, FastAPI, SQLAlchemy, PostgreSQL, Alembic and Docker Compose. Centralized Policy-Based Access Control (PBAC) with no RBAC.
+
+## Current design transformation
+
+The Awwwards-level product-design work is being developed on `codex/taskforge-awwwards-transformation`. It adds a public product landing page, original TaskForge identity, responsive light/dark surfaces, a lazy WebGL Forge Engine with a static fallback, an authorized command palette, and keyboard/pointer Kanban movement backed by the existing task API. The product preview uses clearly labeled illustrative data; authenticated pages continue to use the real API and existing PBAC.
+
+This branch has **not** been deployed. Review and approval are required before merging or deploying it. Design rationale and tokens are in [DESIGN_RESEARCH.md](DESIGN_RESEARCH.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); local check results are tracked in [PRODUCTION_VERIFICATION.md](PRODUCTION_VERIFICATION.md).
 
 ## Live Production URLs
 
@@ -84,7 +90,8 @@ Vite proxies `/api` requests to `http://localhost:8000`.
 Run type-checking and production build:
 ```sh
 cd frontend
-npx tsc --noEmit && npm run build
+npm run build
+npm test
 ```
 Check formatting with `npm run format:check` or apply the project formatter with `npm run format`.
 

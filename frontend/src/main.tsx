@@ -1,4 +1,5 @@
 import React, {
+  Suspense,
   useEffect,
   useState,
   createContext,
@@ -6,6 +7,27 @@ import React, {
   FormEvent,
   ReactNode,
 } from 'react';
+import { Command } from 'cmdk';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCorners,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/space-grotesk';
 import { createRoot } from 'react-dom/client';
 import {
   BrowserRouter,
@@ -38,9 +60,17 @@ import {
   FolderKanban,
   Layers3,
   Sparkles,
+  Command as CommandIcon,
+  GripVertical,
+  Eye,
+  EyeOff,
+  LayoutGrid,
+  List as ListIcon,
+  X,
 } from 'lucide-react';
-import { api, refresh, setToken } from './api';
+import { ApiError, api, refresh, setToken } from './api';
 import './style.css';
+const LandingPage = React.lazy(() => import('./LandingPage'));
 type User = { id: string; name: string; email: string };
 type Project = { id: string; name: string; description: string; owner_id: string };
 type Task = {
@@ -93,23 +123,28 @@ function persistTheme(light: boolean) {
 function useLoad<T>(path: string) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(''),
+    [errorStatus, setErrorStatus] = useState(0),
     [version, bump] = useState(0);
   useEffect(() => {
     let live = true;
     setData(null);
     setError('');
+    setErrorStatus(0);
     api(path)
       .then((r) => {
         if (live) setData(r.data);
       })
       .catch((e) => {
-        if (live) setError(e.message);
+        if (live) {
+          setError(e.message);
+          setErrorStatus(e instanceof ApiError ? e.status || 0 : 0);
+        }
       });
     return () => {
       live = false;
     };
   }, [path, version]);
-  return { data, error, reload: () => bump((v) => v + 1) };
+  return { data, error, errorStatus, reload: () => bump((v) => v + 1) };
 }
 function Notice({ error }: { error: string }) {
   return error ? (
@@ -128,11 +163,41 @@ function Loading() {
 function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
 }
+function NotFoundPage({ authenticated = false }: { authenticated?: boolean }) {
+  return (
+    <section className="not-found" aria-labelledby="not-found-title">
+      <span className="not-found-code">
+        404 <i />
+      </span>
+      <h1 id="not-found-title">This page isn’t here.</h1>
+      <p>It may have moved, or you may not have access to this workspace item.</p>
+      <div>
+        <Link className="not-found-primary" to={authenticated ? '/dashboard' : '/'}>
+          {authenticated ? 'Back to overview' : 'Back to TaskForge'}{' '}
+          <ArrowUpRight size={15} />
+        </Link>
+        {authenticated && (
+          <Link className="not-found-secondary" to="/projects">
+            Browse projects
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
 function AuthPage({ register = false }: { register?: boolean }) {
   const { setUser } = useContext(Auth),
     nav = useNavigate();
   const [error, E] = useState(''),
-    [busy, B] = useState(false);
+    [busy, B] = useState(false),
+    [light, L] = useState(savedTheme),
+    [showPassword, SP] = useState(false);
+  function toggleTheme() {
+    L((value) => {
+      persistTheme(!value);
+      return !value;
+    });
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     B(true);
@@ -160,13 +225,21 @@ function AuthPage({ register = false }: { register?: boolean }) {
     }
   }
   return (
-    <div className="auth">
+    <div className={'auth ' + (light ? 'auth-light' : 'auth-dark')}>
       <section className="auth-brand">
         <div className="auth-mark">
           <span className="brand-mark">
             <Layers size={19} aria-hidden="true" />
           </span>
           <span>TaskForge</span>
+          <button
+            className="auth-theme"
+            type="button"
+            aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
+            onClick={toggleTheme}
+          >
+            {light ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
         </div>
         <div className="auth-copy">
           <p className="eyebrow">A calmer way to move work forward</p>
@@ -208,20 +281,37 @@ function AuthPage({ register = false }: { register?: boolean }) {
             Email
             <input name="email" type="email" required maxLength={254} />
           </label>
-          <label>
+          <label className="auth-password-label">
             Password
-            <input
-              name="password"
-              type="password"
-              required
-              maxLength={128}
-              minLength={register ? 8 : 1}
-            />
+            <span className="auth-password">
+              <input
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                maxLength={128}
+                minLength={register ? 8 : 1}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                onClick={() => SP((value) => !value)}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </span>
           </label>
           {register && (
-            <label>
+            <label className="auth-password-label">
               Confirm password
-              <input name="confirm" type="password" required maxLength={128} />
+              <span className="auth-password">
+                <input
+                  name="confirm"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  maxLength={128}
+                />
+              </span>
             </label>
           )}
           <button disabled={busy}>
@@ -250,6 +340,76 @@ function Shell({ children }: { children: ReactNode }) {
       : location.pathname.startsWith('/tasks')
         ? 'Task details'
         : 'Overview';
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState('');
+  const [searchProjects, setSearchProjects] = useState<Project[]>([]);
+  const [searchTasks, setSearchTasks] = useState<Task[]>([]);
+  const [searchError, setSearchError] = useState('');
+  const navigate = useNavigate();
+  useEffect(() => {
+    const hotkey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+      if (event.key === 'Escape') setMobileNavOpen(false);
+    };
+    window.addEventListener('keydown', hotkey);
+    return () => window.removeEventListener('keydown', hotkey);
+  }, []);
+  useEffect(() => {
+    if (!paletteOpen || paletteQuery.trim().length < 2) {
+      setSearchProjects([]);
+      setSearchTasks([]);
+      setSearchError('');
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setSearchError('');
+      try {
+        const q = new URLSearchParams({
+          search: paletteQuery.trim(),
+          page: '1',
+          limit: '5',
+          mine: 'false',
+        });
+        const [projectResult, taskResult] = await Promise.all([
+          api<{ data: Project[] }>('/projects', 'GET', undefined, true, {
+            signal: controller.signal,
+          }),
+          api<{ data: Task[] }>('/tasks?' + q, 'GET', undefined, true, {
+            signal: controller.signal,
+          }),
+        ]);
+        if (!controller.signal.aborted) {
+          setSearchProjects(
+            projectResult.data
+              .filter((p) =>
+                p.name.toLowerCase().includes(paletteQuery.trim().toLowerCase()),
+              )
+              .slice(0, 5),
+          );
+          setSearchTasks(taskResult.data);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setSearchError(
+            error instanceof Error ? error.message : 'Search could not be completed.',
+          );
+      }
+    }, 220);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [paletteOpen, paletteQuery]);
+  function go(path: string) {
+    setPaletteOpen(false);
+    setPaletteQuery('');
+    navigate(path);
+  }
   function setLight(value: boolean) {
     L(value);
     persistTheme(value);
@@ -265,7 +425,14 @@ function Shell({ children }: { children: ReactNode }) {
   }
   return (
     <div className={'shell ' + (light ? 'light' : 'dark')}>
-      <aside>
+      {mobileNavOpen && (
+        <button
+          className="nav-scrim"
+          aria-label="Close navigation"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+      <aside className={mobileNavOpen ? 'mobile-open' : ''}>
         <div className="brand">
           <span className="brand-mark">
             <Layers size={18} aria-hidden="true" />
@@ -283,13 +450,13 @@ function Shell({ children }: { children: ReactNode }) {
           <span className="workspace-chevron">⌄</span>
         </div>
         <div className="eyebrow nav-label">WORKSPACE</div>
-        <NavLink to="/dashboard">
+        <NavLink to="/dashboard" onClick={() => setMobileNavOpen(false)}>
           <LayoutDashboard /> Overview
         </NavLink>
-        <NavLink to="/projects">
+        <NavLink to="/projects" onClick={() => setMobileNavOpen(false)}>
           <Folder /> Projects
         </NavLink>
-        <NavLink to="/my-tasks">
+        <NavLink to="/my-tasks" onClick={() => setMobileNavOpen(false)}>
           <CheckSquare /> My tasks
         </NavLink>
         <div className="bottom">
@@ -315,12 +482,28 @@ function Shell({ children }: { children: ReactNode }) {
       </aside>
       <main>
         <header className="topbar">
+          <button
+            className="mobile-nav-toggle"
+            aria-label="Open navigation"
+            onClick={() => setMobileNavOpen(true)}
+          >
+            <Layers size={18} />
+          </button>
           <div className="breadcrumbs">
             <span>Workspace</span>
             <span className="crumb-slash">/</span>
             <strong>{pageLabel}</strong>
           </div>
           <div className="topbar-right">
+            <button
+              className="palette-trigger"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search workspace"
+            >
+              <Search size={15} />
+              <span>Search</span>
+              <kbd>⌘ K</kbd>
+            </button>
             <span className="topbar-date">
               <CalendarDays size={14} aria-hidden="true" />{' '}
               {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
@@ -337,6 +520,88 @@ function Shell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </main>
+      {paletteOpen && (
+        <div
+          className="palette-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setPaletteOpen(false);
+          }}
+        >
+          <Command.Dialog
+            open={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            label="Search and navigate"
+            shouldFilter={false}
+            className={'command-palette ' + (light ? 'palette-light' : 'palette-dark')}
+          >
+            <div className="command-input-wrap">
+              <Search size={18} />
+              <Command.Input
+                autoFocus
+                placeholder="Search projects, tasks, or go to…"
+                value={paletteQuery}
+                onValueChange={setPaletteQuery}
+              />
+              <kbd>ESC</kbd>
+            </div>
+            <Command.List>
+              {searchError && (
+                <div className="command-empty" role="status">
+                  {searchError}
+                </div>
+              )}
+              <Command.Empty className="command-empty">
+                {paletteQuery.length < 2
+                  ? 'Start typing to search your workspace.'
+                  : 'No matching workspace items.'}
+              </Command.Empty>
+              <Command.Group heading="Navigate">
+                <Command.Item onSelect={() => go('/dashboard')}>
+                  <LayoutDashboard size={16} /> Overview <kbd>G then O</kbd>
+                </Command.Item>
+                <Command.Item onSelect={() => go('/projects')}>
+                  <Folder size={16} /> Projects <kbd>G then P</kbd>
+                </Command.Item>
+                <Command.Item onSelect={() => go('/my-tasks')}>
+                  <CheckSquare size={16} /> My tasks <kbd>G then M</kbd>
+                </Command.Item>
+              </Command.Group>
+              {searchProjects.length > 0 && (
+                <Command.Group heading="Projects">
+                  {searchProjects.map((project) => (
+                    <Command.Item
+                      key={project.id}
+                      onSelect={() => go('/projects/' + encodeURIComponent(project.id))}
+                    >
+                      <FolderKanban size={16} /> {project.name}
+                      <ArrowUpRight size={14} />
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {searchTasks.length > 0 && (
+                <Command.Group heading="Tasks">
+                  {searchTasks.map((task) => (
+                    <Command.Item
+                      key={task.id}
+                      onSelect={() => go('/tasks/' + encodeURIComponent(task.id))}
+                    >
+                      <CheckSquare size={16} /> {task.title}
+                      <span>{label(task.status)}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+            </Command.List>
+            <div className="command-footer">
+              <span>
+                <CommandIcon size={13} /> Navigate
+              </span>
+              <span>Searches only items you can access</span>
+            </div>
+          </Command.Dialog>
+        </div>
+      )}
     </div>
   );
 }
@@ -595,9 +860,15 @@ function Dashboard() {
     </>
   );
 }
-function ProjectCards({ projects }: { projects: Project[] }) {
+function ProjectCards({
+  projects,
+  view = 'grid',
+}: {
+  projects: Project[];
+  view?: 'grid' | 'list';
+}) {
   return projects.length ? (
-    <div className="cards">
+    <div className={'cards ' + (view === 'list' ? 'cards-list' : '')}>
       {projects.map((p, index) => (
         <Link
           className="project-card"
@@ -624,6 +895,40 @@ function ProjectCards({ projects }: { projects: Project[] }) {
       <strong>No projects yet</strong>
       <p>Projects you create or join will show up here.</p>
     </Empty>
+  );
+}
+function ProjectDialog({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const current = dialog.current;
+    if (!current) return;
+    current.showModal();
+    return () => {
+      if (current.open) current.close();
+    };
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      className="project-modal"
+      aria-labelledby="new-project-heading"
+      onClose={onClose}
+    >
+      <div className="project-modal-heading">
+        <div>
+          <p className="eyebrow">WORKSPACE</p>
+          <h2 id="new-project-heading">New project</h2>
+        </div>
+        <button
+          className="secondary icon-button"
+          aria-label="Close new project dialog"
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={17} />
+        </button>
+      </div>
+      <ProjectForm onSave={onSave} />
+    </dialog>
   );
 }
 function ProjectForm({ project, onSave }: { project?: Project; onSave: () => void }) {
@@ -669,7 +974,23 @@ function ProjectForm({ project, onSave }: { project?: Project; onSave: () => voi
 }
 function Projects() {
   const p = useLoad<Project[]>('/projects'),
-    [open, O] = useState(false);
+    [open, O] = useState(false),
+    [search, S] = useState(''),
+    [scope, SC] = useState('all'),
+    [view, V] = useState<'grid' | 'list'>('grid'),
+    { user } = useContext(Auth);
+  const filtered = (p.data || []).filter((project) => {
+    const matches = (project.name + ' ' + project.description)
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+    return (
+      matches &&
+      (scope === 'all' ||
+        (scope === 'owned'
+          ? project.owner_id === user?.id
+          : project.owner_id !== user?.id))
+    );
+  });
   return (
     <>
       <div className="heading">
@@ -682,15 +1003,67 @@ function Projects() {
         </button>
       </div>
       {open && (
-        <ProjectForm
+        <ProjectDialog
+          onClose={() => O(false)}
           onSave={() => {
             O(false);
             p.reload();
           }}
         />
       )}
+      <div className="project-tools">
+        <div className="search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            aria-label="Search projects"
+            placeholder="Search projects"
+            maxLength={200}
+            value={search}
+            onChange={(event) => S(event.target.value)}
+          />
+        </div>
+        <select
+          aria-label="Project ownership"
+          value={scope}
+          onChange={(event) => SC(event.target.value)}
+        >
+          <option value="all">All projects</option>
+          <option value="owned">Owned by me</option>
+          <option value="shared">Shared with me</option>
+        </select>
+        <div className="view-toggle" role="group" aria-label="Project layout">
+          <button
+            className="secondary"
+            aria-label="Grid view"
+            aria-pressed={view === 'grid'}
+            onClick={() => V('grid')}
+          >
+            <LayoutGrid size={15} />
+          </button>
+          <button
+            className="secondary"
+            aria-label="List view"
+            aria-pressed={view === 'list'}
+            onClick={() => V('list')}
+          >
+            <ListIcon size={15} />
+          </button>
+        </div>
+      </div>
       <Notice error={p.error} />
-      {p.data ? <ProjectCards projects={p.data} /> : !p.error && <Loading />}
+      {p.data ? (
+        filtered.length ? (
+          <ProjectCards projects={filtered} view={view} />
+        ) : (
+          <Empty>
+            {search || scope !== 'all'
+              ? 'No projects match these filters.'
+              : 'No projects yet. Create one to give your work a home.'}
+          </Empty>
+        )
+      ) : (
+        !p.error && <Loading />
+      )}
     </>
   );
 }
@@ -791,6 +1164,44 @@ function TaskForm({
     </form>
   );
 }
+function KanbanColumn({ status, children }: { status: string; children: ReactNode }) {
+  const { isOver, setNodeRef } = useDroppable({ id: status });
+  return (
+    <section ref={setNodeRef} className={isOver ? 'kanban-drop-over' : ''}>
+      {children}
+    </section>
+  );
+}
+
+function SortableTaskCard({ task }: { task: Task }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: task.id });
+  return (
+    <article
+      ref={setNodeRef}
+      className={`task task-sortable${isDragging ? ' is-dragging' : ''}`}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+    >
+      <Link className="task-sortable-link" to={'/tasks/' + encodeURIComponent(task.id)}>
+        <span className={'pill ' + task.priority}>{label(task.priority)}</span>
+        <strong>{task.title}</strong>
+        <span>
+          {label(task.status)} · {formatDate(task.due_date)}
+        </span>
+      </Link>
+      <button
+        className="drag-handle"
+        aria-label={`Move ${task.title}`}
+        title="Drag or use arrow keys to move this task"
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical size={15} aria-hidden="true" />
+      </button>
+    </article>
+  );
+}
+
 function TaskList({
   id,
   mine = false,
@@ -810,6 +1221,10 @@ function TaskList({
       null,
     ),
     [error, E] = useState('');
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   useEffect(() => {
     const timer = window.setTimeout(() => DS(search), 300);
     return () => window.clearTimeout(timer);
@@ -851,6 +1266,29 @@ function TaskList({
         </span>
       </Link>
     );
+  }
+  async function moveTask(event: DragEndEvent) {
+    if (!event.over || !data) return;
+    const task = data.data.find((item) => item.id === String(event.active.id));
+    const nextStatus = statuses.includes(String(event.over.id))
+      ? String(event.over.id)
+      : data.data.find((item) => item.id === String(event.over?.id))?.status;
+    if (!task || !nextStatus || task.status === nextStatus) return;
+    E('');
+    try {
+      await api('/tasks/' + encodeURIComponent(task.id), 'PATCH', { status: nextStatus });
+      D(
+        (current) =>
+          current && {
+            ...current,
+            data: current.data.map((item) =>
+              item.id === task.id ? { ...item, status: nextStatus } : item,
+            ),
+          },
+      );
+    } catch (failure) {
+      E((failure as Error).message || 'Task status could not be updated.');
+    }
   }
   return (
     <>
@@ -907,25 +1345,38 @@ function TaskList({
         data.data.length ? (
           <>
             {board ? (
-              <div className="board">
-                {statuses.map((s) => {
-                  const columnTasks = data.data.filter((t) => t.status === s);
-                  return (
-                    <section key={s}>
-                      <div className={'column-heading status-' + s}>
-                        <span className="status-indicator" aria-hidden="true" />
-                        <h3>{label(s)}</h3>
-                        <span className="column-count">{columnTasks.length}</span>
-                      </div>
-                      {columnTasks.length ? (
-                        columnTasks.map(card)
-                      ) : (
-                        <p className="column-empty">No tasks</p>
-                      )}
-                    </section>
-                  );
-                })}
-              </div>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCorners}
+                onDragEnd={moveTask}
+              >
+                <div className="board">
+                  {statuses.map((s) => {
+                    const columnTasks = data.data.filter((t) => t.status === s);
+                    return (
+                      <KanbanColumn key={s} status={s}>
+                        <div className={'column-heading status-' + s}>
+                          <span className="status-indicator" aria-hidden="true" />
+                          <h3>{label(s)}</h3>
+                          <span className="column-count">{columnTasks.length}</span>
+                        </div>
+                        {columnTasks.length ? (
+                          <SortableContext
+                            items={columnTasks.map((t) => t.id)}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            {columnTasks.map((task) => (
+                              <SortableTaskCard key={task.id} task={task} />
+                            ))}
+                          </SortableContext>
+                        ) : (
+                          <p className="column-empty">No tasks</p>
+                        )}
+                      </KanbanColumn>
+                    );
+                  })}
+                </div>
+              </DndContext>
             ) : (
               <div className="task-list">{data.data.map(card)}</div>
             )}
@@ -982,7 +1433,10 @@ function ProjectDetail() {
       E((e as Error).message);
     }
   }
-  if (!p.data) return p.error ? <Notice error={p.error} /> : <Loading />;
+  if (!p.data) {
+    if (p.errorStatus === 404) return <NotFoundPage authenticated />;
+    return p.error ? <Notice error={p.error} /> : <Loading />;
+  }
   const owner = p.data.owner_id === user?.id;
   return (
     <>
@@ -1102,6 +1556,8 @@ function TaskDetail() {
       user={user}
       back={() => nav('/projects/' + t.data!.project_id, { replace: true })}
     />
+  ) : t.errorStatus === 404 ? (
+    <NotFoundPage authenticated />
   ) : t.error ? (
     <Notice error={t.error} />
   ) : (
@@ -1208,6 +1664,18 @@ function App() {
       ) : (
         <Routes>
           <Route
+            path="/"
+            element={
+              user ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <Suspense fallback={<Loading />}>
+                  <LandingPage />
+                </Suspense>
+              )
+            }
+          />
+          <Route
             path="/login"
             element={user ? <Navigate to="/dashboard" replace /> : <AuthPage />}
           />
@@ -1234,11 +1702,11 @@ function App() {
                         </>
                       }
                     />
-                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="*" element={<NotFoundPage authenticated />} />
                   </Routes>
                 </Shell>
               ) : (
-                <Navigate to="/login" replace />
+                <NotFoundPage />
               )
             }
           />

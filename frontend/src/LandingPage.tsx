@@ -1,0 +1,555 @@
+import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { LazyMotion, domAnimation, m as motion, useReducedMotion } from 'motion/react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  CheckCheck,
+  ChevronRight,
+  Command,
+  FolderKanban,
+  Gauge,
+  Layers3,
+  LockKeyhole,
+  Menu,
+  Moon,
+  Sun,
+  UsersRound,
+  Workflow,
+  X,
+} from 'lucide-react';
+
+const ForgeScene = lazy(() => import('./ForgeScene'));
+
+class ForgeSceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Preserve the static sculpture if the optional WebGL layer cannot render.
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+function ForgeEngine() {
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [supported, setSupported] = useState(false);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const canvas = document.createElement('canvas');
+    let available = false;
+    try {
+      available = Boolean(
+        window.WebGLRenderingContext &&
+        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')),
+      );
+    } catch {
+      available = false;
+    }
+    setSupported(available);
+    if (!available || !host.current || typeof IntersectionObserver === 'undefined')
+      return;
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (entry.isIntersecting) timer = window.setTimeout(() => setVisible(true), 700);
+        else setVisible(false);
+      },
+      { rootMargin: '180px 0px', threshold: 0.01 },
+    );
+    observer.observe(host.current);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, []);
+  return (
+    <div
+      className="forge-engine"
+      ref={host}
+      role="img"
+      aria-label="Abstract sculptural rendering of focused work in motion"
+    >
+      <div className="forge-engine-fallback" aria-hidden="true">
+        <span className="forge-ring forge-ring-a" />
+        <span className="forge-ring forge-ring-b" />
+        <span className="forge-jewel" />
+      </div>
+      {visible && supported && (
+        <Suspense fallback={null}>
+          <div className="forge-canvas">
+            <ForgeSceneBoundary>
+              <ForgeScene active={!reduce} />
+            </ForgeSceneBoundary>
+          </div>
+        </Suspense>
+      )}
+      <span className="forge-caption">
+        <i /> BUILT FOR THE WORK IN MOTION
+      </span>
+    </div>
+  );
+}
+
+const featureItems = [
+  {
+    icon: FolderKanban,
+    title: 'Projects with a point of view',
+    copy: 'Give each initiative a clear home, accountable owner, and visible path forward.',
+    art: (
+      <div className="mini-project">
+        <span>Website refresh</span>
+        <i />
+        <i />
+        <i />
+      </div>
+    ),
+    className: 'feature-project',
+  },
+  {
+    icon: Workflow,
+    title: 'A workflow you can see',
+    copy: 'Move work through considered stages. Spot the next step before it gets stuck.',
+    art: (
+      <div className="mini-flow">
+        <b>TO DO</b>
+        <b>IN PROGRESS</b>
+        <b>DONE</b>
+        <span />
+        <span />
+      </div>
+    ),
+    className: 'feature-workflow',
+  },
+  {
+    icon: UsersRound,
+    title: 'Better work, together',
+    copy: 'Make ownership and collaboration part of the work, not another meeting.',
+    art: (
+      <div className="mini-people">
+        <i>AM</i>
+        <i>JR</i>
+        <i>SK</i>
+        <span>3 teammates, one clear next step</span>
+      </div>
+    ),
+    className: 'feature-people',
+  },
+  {
+    icon: Gauge,
+    title: 'Progress without the guesswork',
+    copy: 'A practical overview of what is moving, waiting, and already complete.',
+    art: (
+      <div className="mini-progress">
+        <div>
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <strong>On track</strong>
+      </div>
+    ),
+    className: 'feature-progress',
+  },
+];
+
+export default function LandingPage() {
+  const reduce = useReducedMotion();
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem('taskforge-theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [policyStep, setPolicyStep] = useState(0);
+  useEffect(() => {
+    try {
+      localStorage.setItem('taskforge-theme', dark ? 'dark' : 'light');
+    } catch {
+      /* preference is optional */
+    }
+  }, [dark]);
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setInterval(() => setPolicyStep((n) => (n + 1) % 3), 2400);
+    return () => window.clearInterval(id);
+  }, [reduce]);
+
+  return (
+    <LazyMotion features={domAnimation}>
+      <main className={`landing ${dark ? 'landing-dark' : ''}`}>
+        <nav className="landing-nav">
+          <Link to="/" className="landing-brand" aria-label="TaskForge home">
+            <span>
+              <Layers3 size={17} />
+            </span>
+            TaskForge
+          </Link>
+          <div className={`landing-links ${menuOpen ? 'open' : ''}`}>
+            <a href="#product" onClick={() => setMenuOpen(false)}>
+              Product
+            </a>
+            <a href="#workflow" onClick={() => setMenuOpen(false)}>
+              How it works
+            </a>
+            <a href="#security" onClick={() => setMenuOpen(false)}>
+              Security
+            </a>
+          </div>
+          <div className="landing-actions">
+            <button
+              className="landing-theme"
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setDark((v) => !v)}
+            >
+              {dark ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <Link className="landing-signin" to="/login">
+              Sign in
+            </Link>
+            <Link className="landing-cta" to="/register">
+              Get started <ArrowUpRight size={15} />
+            </Link>
+          </div>
+          <button
+            className="landing-menu-toggle"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+        </nav>
+
+        <section className="landing-hero">
+          <div className="hero-grid" aria-hidden="true" />
+          <div className="hero-copy">
+            <motion.p
+              className="landing-eyebrow"
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55 }}
+            >
+              <span /> A MORE THOUGHTFUL WAY TO WORK
+            </motion.p>
+            <motion.h1
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, delay: 0.08 }}
+            >
+              Turn complexity
+              <br />
+              into <em>clarity.</em>
+            </motion.h1>
+            <motion.p
+              className="hero-description"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.2 }}
+            >
+              Plan with purpose. Collaborate effortlessly. Deliver with confidence. One
+              calm place for the work that matters.
+            </motion.p>
+            <motion.div
+              className="hero-buttons"
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              <Link className="landing-cta landing-cta-large" to="/register">
+                Start your workspace <ArrowRight size={17} />
+              </Link>
+              <a className="hero-secondary" href="#product">
+                Explore the workspace <ArrowDown size={15} />
+              </a>
+            </motion.div>
+            <div className="hero-note">
+              <span>
+                <Check size={14} />
+              </span>{' '}
+              Bring focus to every next step
+            </div>
+          </div>
+          <ForgeEngine />
+          <div className="hero-index">
+            01 <span /> 04
+          </div>
+        </section>
+
+        <section className="product-showcase" id="product">
+          <div className="section-intro">
+            <p className="landing-eyebrow">THE WORKSPACE</p>
+            <h2>
+              Everything in view.
+              <br />
+              <em>Nothing in the way.</em>
+            </h2>
+            <p>
+              A connected view of projects, tasks, and the people moving them forward.
+            </p>
+          </div>
+          <div className="showcase-frame">
+            <div className="showcase-window">
+              <div className="showcase-sidebar">
+                <div className="showcase-logo">
+                  <Layers3 size={14} /> taskforge
+                </div>
+                <span className="showcase-active">
+                  <Gauge size={13} /> Overview
+                </span>
+                <span>
+                  <FolderKanban size={13} /> Projects
+                </span>
+                <span>
+                  <CheckCheck size={13} /> My tasks
+                </span>
+                <div className="showcase-side-bottom">
+                  <i /> Your workspace
+                </div>
+              </div>
+              <div className="showcase-content">
+                <div className="showcase-topline">
+                  <span>
+                    Workspace&nbsp; / &nbsp;<b>Overview</b>
+                  </span>
+                  <span className="demo-label">DEMO WORKSPACE</span>
+                </div>
+                <div className="showcase-greeting">
+                  <div>
+                    <small>MONDAY, OCTOBER 14</small>
+                    <h3>A clear view of what’s moving.</h3>
+                  </div>
+                  <span>+ New project</span>
+                </div>
+                <div className="showcase-metrics">
+                  <div>
+                    <small>ACTIVE PROJECTS</small>
+                    <b>04</b>
+                    <i>Across your workspace</i>
+                  </div>
+                  <div>
+                    <small>OPEN TASKS</small>
+                    <b>18</b>
+                    <i>Ready for a next step</i>
+                  </div>
+                  <div>
+                    <small>COMPLETED</small>
+                    <b>12</b>
+                    <i>This workspace</i>
+                  </div>
+                </div>
+                <div className="showcase-projects">
+                  <div className="showcase-table-head">
+                    RECENT PROJECTS <span>VIEW ALL&nbsp; ↗</span>
+                  </div>
+                  {[
+                    ['Website refresh', 'Design'],
+                    ['Spring campaign', 'Marketing'],
+                    ['Mobile app v2', 'Product'],
+                  ].map(([name, tag], i) => (
+                    <div className="showcase-row" key={name}>
+                      <span className={`showcase-project-icon c${i}`}>
+                        {['W', 'S', 'M'][i]}
+                      </span>
+                      <b>{name}</b>
+                      <span>{tag}</span>
+                      <div className="showcase-bar">
+                        <i style={{ width: `${[72, 48, 86][i]}%` }} />
+                      </div>
+                      <small>{[72, 48, 86][i]}%</small>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="showcase-caption">
+              <span /> Illustrative sample workspace · not customer data
+            </p>
+          </div>
+        </section>
+
+        <section className="features-section">
+          <div className="section-heading-large">
+            <p className="landing-eyebrow">MADE FOR MOMENTUM</p>
+            <h2>
+              Structure that makes
+              <br />
+              space for <em>good work.</em>
+            </h2>
+          </div>
+          <div className="feature-grid">
+            {featureItems.map(({ icon: Icon, title, copy, art, className }, i) => (
+              <motion.article
+                className={`feature-card ${className}`}
+                key={title}
+                initial={reduce ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, delay: i * 0.05 }}
+              >
+                <div className="feature-art">{art}</div>
+                <div className="feature-text">
+                  <span>
+                    <Icon size={16} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+                <ChevronRight className="feature-arrow" size={17} />
+              </motion.article>
+            ))}
+          </div>
+        </section>
+
+        <section className="workflow-section" id="workflow">
+          <div className="workflow-copy">
+            <p className="landing-eyebrow">A CLEARER PATH FORWARD</p>
+            <h2>
+              From first thought
+              <br />
+              to <em>finished well.</em>
+            </h2>
+            <p>
+              Keep the whole journey connected. Every person knows what is happening and
+              what comes next.
+            </p>
+            <Link to="/register" className="text-link">
+              Build your workflow <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <div className="workflow-steps">
+            {[
+              ['01', 'Plan', 'Set a clear direction.'],
+              ['02', 'Organize', 'Give every task a home.'],
+              ['03', 'Collaborate', 'Make ownership visible.'],
+              ['04', 'Complete', 'Close the loop with confidence.'],
+            ].map(([n, title, copy], i) => (
+              <motion.div
+                className="workflow-step"
+                key={n}
+                initial={reduce ? false : { opacity: 0, x: 16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.45, delay: i * 0.1 }}
+              >
+                <span className="workflow-number">{n}</span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+                <span className={`workflow-state state-${i}`}>
+                  <Check size={14} />
+                </span>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        <section className="security-section" id="security">
+          <div className="security-copy">
+            <p className="landing-eyebrow">THOUGHTFUL BY DESIGN</p>
+            <h2>
+              Clear work.
+              <br />
+              <em>Considered access.</em>
+            </h2>
+            <p>
+              TaskForge checks each action against workspace policy, so people can focus
+              on the work they’re allowed to move forward.
+            </p>
+            <Link to="/register" className="text-link">
+              See how it feels <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <div className="policy-visual">
+            <div className="policy-header">
+              <LockKeyhole size={15} /> POLICY CHECK <span>LIVE MODEL</span>
+            </div>
+            <div className="policy-person">
+              <i>AM</i>
+              <span>
+                <b>Alex Morgan</b>
+                <small>Workspace member</small>
+              </span>
+              <ArrowRight size={15} />
+            </div>
+            <div className="policy-line">
+              <i className={policyStep > 0 ? 'lit' : ''} />
+            </div>
+            <div className={`policy-rule ${policyStep === 1 ? 'current' : ''}`}>
+              <span>01</span>
+              <div>
+                <b>Who is acting?</b>
+                <small>Identity and workspace role</small>
+              </div>
+              <Check size={15} />
+            </div>
+            <div className={`policy-rule ${policyStep === 2 ? 'current' : ''}`}>
+              <span>02</span>
+              <div>
+                <b>What action?</b>
+                <small>Permission for this task</small>
+              </div>
+              <Check size={15} />
+            </div>
+            <div className={`policy-result ${policyStep === 2 ? 'ready' : ''}`}>
+              <CheckCheck size={16} />
+              <span>Access evaluated for this request</span>
+            </div>
+            <small className="policy-footnote">
+              Access decisions are enforced by the application’s existing policy layer.
+            </small>
+          </div>
+        </section>
+
+        <section className="landing-final">
+          <div className="final-orbit" aria-hidden="true" />
+          <p className="landing-eyebrow">MAKE THE NEXT MOVE COUNT</p>
+          <h2>
+            Good work starts
+            <br />
+            with a <em>clear view.</em>
+          </h2>
+          <p>
+            Bring your projects into focus and give your team room to do its best work.
+          </p>
+          <div>
+            <Link className="landing-cta landing-cta-large" to="/register">
+              Get started <ArrowRight size={17} />
+            </Link>
+            <Link className="final-signin" to="/login">
+              Already have an account? Sign in
+            </Link>
+          </div>
+        </section>
+        <footer className="landing-footer">
+          <Link to="/" className="landing-brand">
+            <span>
+              <Layers3 size={17} />
+            </span>
+            TaskForge
+          </Link>
+          <span>Turn complexity into clarity.</span>
+          <div>
+            <a href="#product">Product</a>
+            <a href="#security">Security</a>
+            <Link to="/login">Sign in</Link>
+          </div>
+          <small>© {new Date().getFullYear()} TaskForge</small>
+        </footer>
+      </main>
+    </LazyMotion>
+  );
+}
