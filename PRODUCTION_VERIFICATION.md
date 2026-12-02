@@ -11,17 +11,17 @@
 |---|---|---|
 | Local backend regression suite | Pass | 28 passed; PostgreSQL-only case skips without `TEST_POSTGRES_URL` |
 | Full backend suite with PostgreSQL | Pass | 29 passed in a disposable Docker test container using the Compose PostgreSQL service; CI runs the same test against its isolated PostgreSQL service |
-| Frontend TypeScript and production build | Pass | `npm run build` completed successfully with Vite 6.4.6 |
+| Frontend TypeScript and production build | Pass | `npm run build` completed successfully with Vite 6.4.6 and React Router 7.18.7; `npm audit` reports zero vulnerabilities |
 | Alembic migrations | Pass | Completed against a unique temporary SQLite database and the Compose PostgreSQL service; no production database was used |
 | Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
 | Frontend root | Pass | Vercel returned HTTP 200 |
-| Backend health through Vercel | Partial | Final post-CI check returned HTTP 200, but the proxied response still had `Cache-Control: public, must-revalidate, max-age=0` instead of `no-store`. The production API response headers do not match the hardened behavior yet. |
-| Direct Render health | Not verified | Direct request returned HTTP 403 in this check. |
-| Production refresh cookie | Not verified | No production login was attempted because that would require using or creating an account. The prior report recorded a missing `Secure` attribute; recheck after deployment using a designated test account. |
+| Backend health through Vercel | Pass | HTTP 200 with `Cache-Control: no-store` and `Pragma: no-cache` after adding explicit Vercel response-header rules for `/api/*` |
+| Direct Render health | Blocked | Direct request still returns HTTP 403. The Vercel proxy health route returns healthy, but the Render origin response cannot be inspected directly. |
+| Production refresh cookie | Partial | An unauthenticated refresh request returns HTTP 401 with no-store headers. No cookie was issued or rotated; verify those attributes using a designated test account. |
 | Docker Compose health | Pass | `db`, `backend`, and `frontend` all reported healthy. |
-| GitHub Actions | Pass | Run [46703646239](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46703646239) completed successfully for `83670d3`. |
-| Vercel deployment record | Not verified | The Vercel connector required reauthentication. Public endpoint checks confirmed the site responds, but the API cache header indicates the hardened response is not yet live. |
-| Maximum-length mobile layout | Not directly measured | CSS now wraps long text and preserves grid minimum widths; a browser viewport check remains to be completed. |
+| GitHub Actions | Pass | Run [46846046703](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46846046703) completed successfully for `0ccbcd5`, including the API no-store configuration check. |
+| Vercel deployment record | Not verified | The Vercel connector requires reauthentication. Public checks confirm the frontend and new API cache headers are live. |
+| Maximum-length mobile layout | Partial | The login page fits a 375px viewport. Maximum-length project/task content remains unverified without an authenticated test workspace. |
 
 ## Security decisions and operational limits
 
