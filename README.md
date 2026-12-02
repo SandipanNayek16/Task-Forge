@@ -86,6 +86,7 @@ Run type-checking and production build:
 cd frontend
 npx tsc --noEmit && npm run build
 ```
+Check formatting with `npm run format:check` or apply the project formatter with `npm run format`.
 
 ---
 
