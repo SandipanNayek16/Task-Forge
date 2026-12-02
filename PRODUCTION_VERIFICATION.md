@@ -16,7 +16,7 @@
 | Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
 | Frontend root | Pass | Vercel returned HTTP 200 |
 | Backend health through Vercel | Pass | HTTP 200 with `Cache-Control: no-store` and `Pragma: no-cache` after adding explicit Vercel response-header rules for `/api/*` |
-| Current authenticated workspace data | Confirmed | The dashboard shows 1 project and 0 tasks. Names and contents were not inspected. This confirms data exists in the current workspace, but not which database stores it. |
+| Current authenticated workspace data | Confirmed | The dashboard shows 1 project and 0 tasks. Names and contents were not inspected. Render has no `DATABASE_URL`, and the live revision defaults to `sqlite:///./local.db`, so the records are being served from container-local SQLite. |
 | Render backend deployment | Blocked | The last successful Render revision is `2fda9ea`. Deploy `83670d3` failed because `ENVIRONMENT` was unset. After setting `ENVIRONMENT=production` and `COOKIE_SECURE=true`, a deploy failed because `DATABASE_URL` is unset. Neither failure reached Alembic, and no database was modified. |
 | Neon database match | Not found | The connected Neon account has one project, `SanDY_CarDealer`; its 28 tables across `aether` and `public` contain no TaskForge table names or Alembic marker. Only project/schema metadata was inspected; no application rows were read or changed. Do not use this project as TaskForge's `DATABASE_URL`. |
 | Direct Render health | Pass | Direct `GET /api/v1/health` returned HTTP 200 during this check. The separate deployment record still shows the older backend revision live. |
@@ -35,8 +35,8 @@
 - Project locking precedes task locking and task lookup is repeated after lock acquisition. SQLite foreign-key checks are active. No schema change was required, so no new migration was added.
 - Automated tests never connect to the production Neon URL. The CI PostgreSQL URL points only to the job's temporary service.
 - The earlier report listed temporary audit users in Neon. They were intentionally left untouched; no production user or data was deleted during this work.
-- The authenticated production workspace currently has one project and no tasks. Render's last successful revision has no `DATABASE_URL` and its code defaults to `sqlite:///./local.db`; the service has no attached disk or Render-managed Postgres instance. The database backing the visible project and its persistence are unconfirmed. Do not point production at the connected Neon project or deploy a database change until the existing data source is identified and recovery is planned.
-- The connected Neon account contains a project for a different app, not TaskForge. No Neon rows were read or changed. Render is on the Free plan and has no attached disk; its free service filesystem is not a reliable persistence layer.
+- The authenticated production workspace currently has one project and no tasks. Render has no `DATABASE_URL`, and the live revision defaults to `sqlite:///./local.db`; the visible records are served from container-local SQLite. The Render service has no attached disk or Render-managed Postgres instance. Do not redeploy, restart, or point production at another database until this SQLite data is exported and a destination is verified.
+- The connected Neon account contains a project for a different app, not TaskForge. No Neon rows were read or changed. Render's Free filesystem is ephemeral; local SQLite files are lost when a Free service spins down, restarts, or redeploys. Shell access is unavailable on the Free plan, so the SQLite file cannot be retrieved through Render's shell.
 
 ## Dependency audit
 
@@ -47,7 +47,7 @@
 After the Render environment is corrected and the production deployment is confirmed, verify:
 
 1. The Vercel proxy health response includes `Cache-Control: no-store`.
-2. Identify the database currently backing the workspace and preserve its records. Only set `DATABASE_URL` after confirming it points to the intended existing production database, not the connected Neon project for another app. The Docker startup runs `alembic upgrade head`.
+2. Export and preserve the current SQLite records, then verify the intended PostgreSQL destination. Only set `DATABASE_URL` after confirming the target is the production database for TaskForge, not the connected Neon project for another app. The Docker startup runs `alembic upgrade head`.
 3. A designated test account's login response sets `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
 4. Refresh rotates the cookie, rejects the prior token, and logout removes the session.
 5. Existing production records remain intact. Do not run destructive migration or cleanup commands against Neon.

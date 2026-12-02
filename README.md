@@ -86,7 +86,7 @@ npx tsc --noEmit && npm run build
 
 ### 1. Database (existing PostgreSQL)
 1. Identify the database that currently contains the production workspace before changing the backend configuration. Preserve or export its records before deploying any database change.
-2. Do not use a newly created database or an unrelated Neon project as `DATABASE_URL`. The connected Neon account was checked during this audit and its only project belongs to a different application; TaskForge's current backing database and persistence remain unconfirmed.
+2. The current Render revision has no `DATABASE_URL` and falls back to container-local SQLite; the live workspace currently has one project. Export and preserve this data before changing the service. Do not use a newly created database or an unrelated Neon project as `DATABASE_URL`. The connected Neon account was checked during this audit and its only project belongs to a different application.
 3. Once the correct existing PostgreSQL database is confirmed, configure its connection string as a secret in Render (for Neon, use `sslmode=require`). `backend/app/db.py` normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` for SQLAlchemy + psycopg v3, and enables `pool_pre_ping` + `pool_recycle=300` for connection stability.
 
 ### 2. Backend (Render using Docker)
