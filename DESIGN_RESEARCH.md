@@ -62,3 +62,15 @@ No GSAP, Lenis, Drei, chart package, Spline runtime, or second animation framewo
 ## Final creative direction
 
 **Turn complexity into clarity.** TaskForge is a precision-engineered workspace: warm charcoal foundations, porcelain light surfaces, fine mineral separators, and measured copper/sage signals. The marketing site has editorial scale; the working product stays quiet, dense and immediate. The original Forge Engine is the single signature visual. Every other animation explains state or navigation.
+
+## Workspace motion pass — 2026-12-02
+
+The authenticated workspace now applies the same interaction principles to everyday project and task work:
+
+- Route changes, metric values, statistics, empty/loading states, and task rows enter with short opacity/position transitions and small stagger intervals.
+- Project and task cards respond to pointer position with a soft theme-aware spotlight; hover and keyboard focus also lift the card and clarify its edge.
+- Kanban columns extend a status-colored rail on hover and during drag-over; the dragged card stays legible and the in-progress indicator has a slow, low-contrast pulse.
+- Navigation icons, the brand mark, action icons, command palette, and project dialog have small state-driven motion cues.
+- The dashboard orbit, hero texture, and empty-state light drift slowly in CSS. No external assets or copied component implementations were added.
+
+These choices take interaction cues from [React Bits](https://reactbits.dev/get-started/index), [Aceternity UI](https://ui.aceternity.com/components), [StackBits](https://stackbits.dev/), [AnimMaster](https://animmasterlib.dev/), [21st.dev](https://21st.dev/), and the spatial compositions in [Spline Community](https://community.spline.design/). They are original CSS treatments, tuned for the existing TaskForge palette and information density. Existing `prefers-reduced-motion` handling collapses animation and transition durations; there is no scroll-jacking, added runtime, or new asset dependency.

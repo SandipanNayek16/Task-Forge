@@ -185,6 +185,15 @@ function NotFoundPage({ authenticated = false }: { authenticated?: boolean }) {
     </section>
   );
 }
+function trackPointerLight(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty(
+    '--pointer-x',
+    `${event.clientX - bounds.left}px`,
+  );
+  event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
+}
 function AuthPage({ register = false }: { register?: boolean }) {
   const { setUser } = useContext(Auth),
     nav = useNavigate();
@@ -517,7 +526,9 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
         <div className="content">
           <Notice error={error} />
-          {children}
+          <div className="route-view" key={location.key}>
+            {children}
+          </div>
         </div>
       </main>
       {paletteOpen && (
@@ -874,6 +885,7 @@ function ProjectCards({
           className="project-card"
           key={p.id}
           to={'/projects/' + p.id}
+          onPointerMove={trackPointerLight}
           style={{ animationDelay: `${index * 55}ms` }}
         >
           <div className="project-card-top">
@@ -1167,7 +1179,11 @@ function TaskForm({
 function KanbanColumn({ status, children }: { status: string; children: ReactNode }) {
   const { isOver, setNodeRef } = useDroppable({ id: status });
   return (
-    <section ref={setNodeRef} className={isOver ? 'kanban-drop-over' : ''}>
+    <section
+      ref={setNodeRef}
+      data-status={status}
+      className={`kanban-column${isOver ? ' kanban-drop-over' : ''}`}
+    >
       {children}
     </section>
   );
@@ -1181,6 +1197,7 @@ function SortableTaskCard({ task }: { task: Task }) {
       ref={setNodeRef}
       className={`task task-sortable${isDragging ? ' is-dragging' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
+      onPointerMove={trackPointerLight}
     >
       <Link className="task-sortable-link" to={'/tasks/' + encodeURIComponent(task.id)}>
         <span className={'pill ' + task.priority}>{label(task.priority)}</span>
@@ -1258,7 +1275,12 @@ function TaskList({
   }, [id, mine, debouncedSearch, status, priority, page, version]);
   function card(t: Task) {
     return (
-      <Link className="task" key={t.id} to={'/tasks/' + t.id}>
+      <Link
+        className="task"
+        key={t.id}
+        to={'/tasks/' + t.id}
+        onPointerMove={trackPointerLight}
+      >
         <span className={'pill ' + t.priority}>{label(t.priority)}</span>
         <strong>{t.title}</strong>
         <span>

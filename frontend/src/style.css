@@ -68,6 +68,9 @@ button {
     border-color 180ms ease,
     box-shadow 180ms ease;
 }
+button svg {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
 button:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -75,6 +78,9 @@ button:hover:not(:disabled) {
   box-shadow:
     0 5px 14px #3d2c851f,
     inset 0 1px #ffffff2a;
+}
+button:hover:not(:disabled) svg {
+  transform: translateY(-1px) rotate(-3deg);
 }
 button:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
@@ -263,6 +269,17 @@ aside {
     0 4px 14px #74583e44,
     inset 0 1px #ffffff6b;
   color: #fff;
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 240ms ease,
+    filter 240ms ease;
+}
+.brand:hover .brand-mark {
+  transform: translateY(-1px) rotate(-5deg);
+  box-shadow:
+    0 7px 20px #74583e55,
+    inset 0 1px #ffffff75;
+  filter: saturate(1.12);
 }
 .workspace-switcher {
   display: flex;
@@ -313,6 +330,7 @@ aside {
 
 aside a,
 .ghost {
+  position: relative;
   display: flex;
   min-height: 39px;
   align-items: center;
@@ -335,12 +353,19 @@ aside a svg,
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms ease;
 }
 aside a:hover,
 .ghost:hover:not(:disabled) {
   transform: translateX(2px);
   background: #ffffff0d;
   color: #f5f4fa;
+}
+aside a:hover svg,
+.ghost:hover:not(:disabled) svg {
+  transform: translateX(2px) rotate(-4deg);
 }
 aside a.active {
   background: linear-gradient(100deg, #c4926825, #c4926810);
@@ -349,6 +374,7 @@ aside a.active {
 }
 aside a.active svg {
   color: #dfb58f;
+  animation: nav-icon-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .bottom {
   display: grid;
@@ -469,6 +495,9 @@ header.topbar {
   padding: clamp(22px, 3vw, 38px) clamp(20px, 4vw, 52px) 52px;
   overflow-wrap: anywhere;
 }
+.route-view {
+  animation: route-arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 
 .welcome-panel {
   position: relative;
@@ -500,6 +529,7 @@ header.topbar {
   opacity: 0.08;
   mask-image: linear-gradient(90deg, transparent 30%, black);
   pointer-events: none;
+  animation: texture-drift 48s linear infinite;
 }
 .welcome-copy {
   position: relative;
@@ -580,7 +610,8 @@ header.topbar {
   border-radius: 50%;
   background: #c4926824;
   filter: blur(30px);
-  animation: none;
+  animation: glow-breathe 8s ease-in-out infinite alternate;
+  transform-origin: center;
 }
 .welcome-orbit {
   position: absolute;
@@ -588,7 +619,7 @@ header.topbar {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: none;
+  animation: orbit-drift 72s linear infinite;
 }
 .orbit-core {
   position: absolute;
@@ -606,7 +637,7 @@ header.topbar {
     0 0 50px #c4926830,
     inset 0 1px #ffffff61;
   color: #eeeaff;
-  animation: none;
+  animation: core-float 7s ease-in-out infinite;
   backdrop-filter: blur(12px);
 }
 .floating-note {
@@ -623,7 +654,7 @@ header.topbar {
   font-size: 10px;
   font-weight: 550;
   backdrop-filter: blur(12px);
-  animation: none;
+  animation: note-float 7.5s ease-in-out infinite;
 }
 .note-one {
   top: 22%;
@@ -632,7 +663,7 @@ header.topbar {
 .note-two {
   right: 14%;
   bottom: 15%;
-  animation-delay: 0;
+  animation-delay: 1.7s;
 }
 .note-two svg {
   color: #b6c7aa;
@@ -669,10 +700,25 @@ header.topbar {
     border-color 180ms ease,
     box-shadow 180ms ease;
 }
+.stats article:nth-child(2) {
+  animation-delay: 55ms;
+}
+.stats article:nth-child(3) {
+  animation-delay: 110ms;
+}
+.stats article:nth-child(4) {
+  animation-delay: 165ms;
+}
+.stats article:nth-child(5) {
+  animation-delay: 220ms;
+}
 .stats article:hover {
   transform: translateY(-3px);
   border-color: color-mix(in srgb, var(--accent), var(--border) 68%);
   box-shadow: 0 12px 30px #29223b12;
+}
+.stats article:hover .metric-icon {
+  transform: translateY(-2px) rotate(-5deg) scale(1.06);
 }
 .metric-top {
   display: flex;
@@ -693,6 +739,9 @@ header.topbar {
   border-radius: 9px;
   background: #f4eee8;
   color: #785c42;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
 }
 .metric-icon svg {
   width: 15px;
@@ -733,6 +782,8 @@ header.topbar {
   font-weight: 660;
   letter-spacing: -0.055em;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
+  animation: number-arrive 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .metric-caption {
   display: block;
@@ -769,7 +820,13 @@ header.topbar {
   padding: 17px;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: var(--surface);
+  background:
+    radial-gradient(
+      440px circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 62%
+    ),
+    var(--surface);
   box-shadow:
     0 2px 5px #24203205,
     0 9px 26px #24203206;
@@ -782,7 +839,9 @@ header.topbar {
 .project-card:hover {
   transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--accent), var(--border) 55%);
-  box-shadow: 0 15px 30px #29223b12;
+  box-shadow:
+    0 15px 30px #29223b12,
+    0 0 0 1px color-mix(in srgb, var(--accent), transparent 84%);
 }
 .project-card-top {
   display: flex;
@@ -872,6 +931,9 @@ header.topbar {
 }
 .project-card:hover .project-open svg {
   transform: translate(2px, -2px);
+}
+.project-card:focus-visible {
+  outline-offset: 4px;
 }
 
 .heading,
@@ -1011,6 +1073,7 @@ header.topbar {
   align-items: start;
 }
 .board section {
+  position: relative;
   min-width: 0;
   min-height: 150px;
   padding: 12px;
@@ -1018,6 +1081,34 @@ header.topbar {
   border-radius: 12px;
   background: color-mix(in srgb, var(--bg), var(--surface) 53%);
   animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    box-shadow 240ms ease;
+}
+.kanban-column::before {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  width: 28px;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: #a0a49a;
+  content: '';
+  transition:
+    width 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 220ms ease;
+  pointer-events: none;
+}
+.kanban-column[data-status='in_progress']::before {
+  background: var(--accent);
+}
+.kanban-column[data-status='completed']::before {
+  background: #6a9b7a;
+}
+.kanban-column:hover::before,
+.kanban-column.kanban-drop-over::before {
+  width: calc(100% - 24px);
 }
 .board section:nth-child(2) {
   animation-delay: 70ms;
@@ -1045,6 +1136,7 @@ header.topbar {
 .status-in_progress .status-indicator {
   background: #c49268;
   box-shadow: 0 0 0 3px #c4926820;
+  animation: status-pulse 2.8s ease-in-out infinite;
 }
 .status-completed .status-indicator {
   background: #43ad8e;
@@ -1076,7 +1168,33 @@ header.topbar {
   transition:
     transform 170ms ease,
     border-color 170ms ease,
-    box-shadow 170ms ease;
+    box-shadow 170ms ease,
+    background-color 170ms ease;
+  background:
+    radial-gradient(
+      360px circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+      color-mix(in srgb, var(--accent) 8%, transparent),
+      transparent 64%
+    ),
+    var(--surface);
+}
+.task-list .task {
+  animation: card-arrive 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.task-list .task:nth-child(2) {
+  animation-delay: 45ms;
+}
+.task-list .task:nth-child(3) {
+  animation-delay: 90ms;
+}
+.task-list .task:nth-child(4) {
+  animation-delay: 135ms;
+}
+.task-list .task:nth-child(5) {
+  animation-delay: 180ms;
+}
+.task-list .task:nth-child(6) {
+  animation-delay: 225ms;
 }
 .task:hover {
   transform: translateY(-2px);
@@ -1106,6 +1224,9 @@ header.topbar {
 .board section.kanban-drop-over {
   border-color: var(--accent);
   background: var(--accent-soft);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 84%),
+    0 12px 28px color-mix(in srgb, var(--accent), transparent 90%);
 }
 .task-sortable {
   position: relative;
@@ -1114,9 +1235,12 @@ header.topbar {
   overflow: hidden;
 }
 .task-sortable.is-dragging {
-  opacity: 0.55;
+  opacity: 0.78;
   z-index: 2;
-  box-shadow: 0 12px 30px #17191425;
+  border-color: var(--accent);
+  box-shadow:
+    0 18px 44px #17191435,
+    0 0 0 1px color-mix(in srgb, var(--accent), transparent 74%);
 }
 .task-sortable-link {
   display: grid;
@@ -1140,11 +1264,21 @@ header.topbar {
   border: 0 !important;
   box-shadow: none !important;
   color: var(--muted) !important;
+  opacity: 0.52;
   cursor: grab !important;
   touch-action: none;
+  transition:
+    opacity 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
 }
 .drag-handle:active {
   cursor: grabbing !important;
+}
+.task-sortable:hover .drag-handle,
+.task-sortable:focus-within .drag-handle {
+  opacity: 1;
+  transform: scale(1.05);
 }
 .drag-handle:focus-visible {
   outline: 2px solid var(--accent);
@@ -1197,12 +1331,30 @@ header.topbar {
   font-size: 11px;
 }
 .empty {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 35px 20px;
   border: 1px dashed color-mix(in srgb, var(--border), var(--muted) 25%);
   border-radius: 13px;
   background: color-mix(in srgb, var(--surface), var(--bg) 45%);
   color: var(--muted);
   text-align: center;
+  animation: card-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.empty::before {
+  position: absolute;
+  z-index: -1;
+  inset: -70% 18% 15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent), transparent 92%),
+    transparent 70%
+  );
+  content: '';
+  pointer-events: none;
+  animation: empty-drift 12s ease-in-out infinite alternate;
 }
 .empty strong {
   color: var(--text);
@@ -1459,6 +1611,101 @@ dd {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@keyframes route-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.995);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes number-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes texture-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 76px 38px;
+  }
+}
+@keyframes overlay-arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes palette-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-9px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+@keyframes dialog-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px #c492681c;
+  }
+  50% {
+    box-shadow: 0 0 0 6px #c4926809;
+  }
+}
+@keyframes nav-icon-arrive {
+  from {
+    opacity: 0.6;
+    transform: translateX(-3px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes empty-drift {
+  from {
+    transform: translate3d(-5%, 0, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(5%, 8%, 0) scale(1.04);
   }
 }
 @keyframes core-float {
@@ -2980,6 +3227,7 @@ dd {
   padding: 16vh 18px 20px;
   background: #11131878;
   backdrop-filter: blur(5px);
+  animation: overlay-arrive 170ms ease-out both;
 }
 .command-palette {
   position: fixed;
@@ -3023,6 +3271,7 @@ dd {
   background: var(--surface, #fff);
   box-shadow: 0 24px 90px #0003;
   color: var(--text, #222);
+  animation: palette-arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .command-input-wrap {
   display: flex;
@@ -3521,10 +3770,12 @@ dd {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 25px 90px #0004;
+  animation: dialog-arrive 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .project-modal::backdrop {
   background: #11131886;
   backdrop-filter: blur(3px);
+  animation: overlay-arrive 180ms ease-out both;
 }
 .project-modal-heading {
   display: flex;
