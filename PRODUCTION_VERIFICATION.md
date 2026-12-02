@@ -17,6 +17,7 @@
 | Frontend root | Pass | Vercel returned HTTP 200 |
 | Backend health through Vercel | Pass | HTTP 200 with `Cache-Control: no-store` and `Pragma: no-cache` after adding explicit Vercel response-header rules for `/api/*` |
 | Render backend deployment | Blocked | The last successful Render revision is `2fda9ea`. Deploy `83670d3` failed because `ENVIRONMENT` was unset. After setting `ENVIRONMENT=production` and `COOKIE_SECURE=true`, a deploy failed because `DATABASE_URL` is unset. Neither failure reached Alembic, and no database was modified. |
+| Neon database match | Not found | The connected Neon account has one project, `SanDY_CarDealer`; its 28 tables across `aether` and `public` contain no TaskForge table names or Alembic marker. Only project/schema metadata was inspected; no application rows were read or changed. Do not use this project as TaskForge's `DATABASE_URL`. |
 | Direct Render health | Blocked | Direct request returns HTTP 403. The Vercel proxy reaches the Uvicorn service, but the Render origin still needs a successful production deployment. |
 | Production refresh cookie | Not verified | The current live backend is still the older `2fda9ea` revision. A no-cookie refresh request returns HTTP 401; it cannot verify cookie issuance or rotation. Use a designated test account after deploying the hardened backend. |
 | Docker Compose health | Pass | `db`, `backend`, and `frontend` all reported healthy. |
@@ -34,6 +35,7 @@
 - Automated tests never connect to the production Neon URL. The CI PostgreSQL URL points only to the job's temporary service.
 - The earlier report listed temporary audit users in Neon. They were intentionally left untouched; no production user or data was deleted during this work.
 - Render's last successful revision has no `DATABASE_URL` and its code defaults to `sqlite:///./local.db`. The Render service has no attached disk or Render-managed Postgres instance. The live data source and persistence therefore remain unconfirmed; do not point production at Neon until both datasets are checked and any needed export/import is planned.
+- The Render web service is on the Free plan; Render documents that Free web services have neither persistent disks nor shell access. The current live workspace must be checked before changing its database target or deploying a new revision.
 
 ## Dependency audit
 
