@@ -16,6 +16,7 @@ import {
   Navigate,
   useParams,
   useNavigate,
+  useLocation,
 } from 'react-router-dom';
 import {
   Layers,
@@ -29,6 +30,14 @@ import {
   Sun,
   Moon,
   Download,
+  ArrowUpRight,
+  Activity,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  FolderKanban,
+  Layers3,
+  Sparkles,
 } from 'lucide-react';
 import { api, refresh, setToken } from './api';
 import './style.css';
@@ -154,17 +163,32 @@ function AuthPage({ register = false }: { register?: boolean }) {
     <div className="auth">
       <section className="auth-brand">
         <div className="auth-mark">
-          <Layers size={22} aria-hidden="true" />
+          <span className="brand-mark">
+            <Layers size={19} aria-hidden="true" />
+          </span>
           <span>TaskForge</span>
         </div>
         <div className="auth-copy">
-          <p className="eyebrow">PROJECT WORKSPACE</p>
+          <p className="eyebrow">A calmer way to move work forward</p>
           <h1>
-            Projects and tasks,
+            Make room for
             <br />
-            with clear next steps.
+            your best work.
           </h1>
-          <p>Plan work, assign owners, and see what's due next.</p>
+          <p>One thoughtful workspace for projects, people, and every next step.</p>
+        </div>
+        <div className="auth-art" aria-hidden="true">
+          <div className="art-orbit orbit-one" />
+          <div className="art-orbit orbit-two" />
+          <div className="art-core">
+            <Layers3 size={34} strokeWidth={1.35} />
+          </div>
+          <span className="art-spark spark-one">✳</span>
+          <span className="art-spark spark-two">✦</span>
+          <span className="art-caption">MAKE THE NEXT MOVE COUNT</span>
+        </div>
+        <div className="auth-proof">
+          <span /> Clear priorities <span /> Work that flows
         </div>
       </section>
       <section className="auth-form">
@@ -217,7 +241,15 @@ function AuthPage({ register = false }: { register?: boolean }) {
 function Shell({ children }: { children: ReactNode }) {
   const { user, setUser } = useContext(Auth),
     [light, L] = useState(savedTheme),
-    [error, E] = useState('');
+    [error, E] = useState(''),
+    location = useLocation();
+  const pageLabel = location.pathname.startsWith('/projects')
+    ? 'Projects'
+    : location.pathname.startsWith('/my-tasks')
+      ? 'My tasks'
+      : location.pathname.startsWith('/tasks')
+        ? 'Task details'
+        : 'Overview';
   function setLight(value: boolean) {
     L(value);
     persistTheme(value);
@@ -232,12 +264,25 @@ function Shell({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <div className={'shell ' + (light ? 'light' : '')}>
+    <div className={'shell ' + (light ? 'light' : 'dark')}>
       <aside>
         <div className="brand">
-          <Layers /> TaskForge
+          <span className="brand-mark">
+            <Layers size={18} aria-hidden="true" />
+          </span>
+          <span>TaskForge</span>
         </div>
-        <div className="eyebrow">WORKSPACE</div>
+        <div className="workspace-switcher">
+          <span className="workspace-avatar">
+            {user?.name?.slice(0, 1).toUpperCase() || 'T'}
+          </span>
+          <span className="workspace-name">
+            {user?.name?.split(' ')[0] || 'Workspace'}
+            <small>Your workspace</small>
+          </span>
+          <span className="workspace-chevron">⌄</span>
+        </div>
+        <div className="eyebrow nav-label">WORKSPACE</div>
         <NavLink to="/dashboard">
           <LayoutDashboard /> Overview
         </NavLink>
@@ -257,7 +302,7 @@ function Shell({ children }: { children: ReactNode }) {
             {light ? 'Dark mode' : 'Light mode'}
           </button>
           <div className="profile">
-            <span className="avatar">{user?.name[0]}</span>
+            <span className="avatar">{user?.name?.slice(0, 1).toUpperCase()}</span>
             <div>
               {user?.name}
               <small>{user?.email}</small>
@@ -269,9 +314,23 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main>
-        <header>
-          <span>Workspace / TaskForge</span>
-          <span className="avatar">{user?.name[0]}</span>
+        <header className="topbar">
+          <div className="breadcrumbs">
+            <span>Workspace</span>
+            <span className="crumb-slash">/</span>
+            <strong>{pageLabel}</strong>
+          </div>
+          <div className="topbar-right">
+            <span className="topbar-date">
+              <CalendarDays size={14} aria-hidden="true" />{' '}
+              {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
+                new Date(),
+              )}
+            </span>
+            <span className="avatar" aria-label={user?.name}>
+              {user?.name?.slice(0, 1).toUpperCase()}
+            </span>
+          </div>
         </header>
         <div className="content">
           <Notice error={error} />
@@ -386,37 +445,152 @@ function Dashboard() {
       setExporting(false);
     }
   }
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
+  const statIcons: Record<string, ReactNode> = {
+    total_projects: <FolderKanban aria-hidden="true" />,
+    active_projects: <Activity aria-hidden="true" />,
+    total_tasks: <Layers3 aria-hidden="true" />,
+    completed_tasks: <CheckCircle2 aria-hidden="true" />,
+    pending_tasks: <Clock3 aria-hidden="true" />,
+  };
   return (
     <>
-      <div className="heading dashboard-heading">
-        <div>
-          <div className="eyebrow">TASKFORGE</div>
-          <h1>Overview</h1>
-          <p className="muted">Project activity and task counts across your workspace.</p>
+      <section className="welcome-panel">
+        <div className="welcome-copy">
+          <div className="welcome-kicker">
+            <Sparkles size={14} aria-hidden="true" /> YOUR WORKSPACE, IN RHYTHM
+          </div>
+          <h1>
+            {greeting}, {firstName}
+            <span>.</span>
+          </h1>
+          <p>Here’s what’s moving across your workspace. Keep the momentum going.</p>
+          <Link className="welcome-link" to="/projects">
+            Explore your projects <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-        <button
-          className="secondary"
-          onClick={exportBackup}
-          disabled={exporting || !user}
-        >
-          <Download size={16} />
-          {exporting ? 'Preparing backup…' : 'Export backup'}
-        </button>
-      </div>
+        <div className="welcome-art" aria-hidden="true">
+          <div className="welcome-art-glow" />
+          <svg className="welcome-orbit" viewBox="0 0 360 260" fill="none">
+            <ellipse
+              cx="182"
+              cy="132"
+              rx="143"
+              ry="54"
+              transform="rotate(-28 182 132)"
+              stroke="url(#orbitA)"
+              strokeWidth="1.2"
+            />
+            <ellipse
+              cx="182"
+              cy="132"
+              rx="108"
+              ry="83"
+              transform="rotate(34 182 132)"
+              stroke="url(#orbitB)"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M81 185c42-37 80-44 116-20 38 25 65 24 91-3"
+              stroke="url(#orbitC)"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <circle cx="270" cy="73" r="5" fill="#b8afff" />
+            <circle cx="82" cy="178" r="3.5" fill="#82e8cf" />
+            <circle cx="233" cy="208" r="3" fill="#ffcf93" />
+            <defs>
+              <linearGradient
+                id="orbitA"
+                x1="39"
+                x2="330"
+                y1="90"
+                y2="165"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stopColor="#a59aff" stopOpacity=".12" />
+                <stop offset=".55" stopColor="#b1a6ff" stopOpacity=".78" />
+                <stop offset="1" stopColor="#7ce3d1" stopOpacity=".14" />
+              </linearGradient>
+              <linearGradient
+                id="orbitB"
+                x1="70"
+                x2="297"
+                y1="206"
+                y2="57"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stopColor="#7ce3d1" stopOpacity=".15" />
+                <stop offset=".56" stopColor="#a89eff" stopOpacity=".66" />
+                <stop offset="1" stopColor="#ffcf93" stopOpacity=".15" />
+              </linearGradient>
+              <linearGradient
+                id="orbitC"
+                x1="81"
+                x2="288"
+                y1="161"
+                y2="160"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop stopColor="#82e8cf" stopOpacity="0" />
+                <stop offset=".48" stopColor="#82e8cf" />
+                <stop offset="1" stopColor="#b7a8ff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="orbit-core">
+            <Layers3 size={30} strokeWidth={1.4} />
+          </div>
+          <div className="floating-note note-one">
+            <span className="note-dot" /> Focus on what matters
+          </div>
+          <div className="floating-note note-two">
+            <CheckCircle2 size={14} /> Small steps, big progress
+          </div>
+        </div>
+      </section>
       <Notice error={s.error || p.error || exportError} />
       {s.data ? (
         <div className="stats">
-          {Object.entries(s.data).map(([k, v]) => (
-            <article key={k}>
-              <span>{label(k)}</span>
+          {Object.entries(s.data).map(([k, v], index) => (
+            <article key={k} style={{ animationDelay: `${index * 65}ms` }}>
+              <div className="metric-top">
+                <span>{label(k)}</span>
+                <span className={'metric-icon metric-' + k}>
+                  {statIcons[k] || <Activity aria-hidden="true" />}
+                </span>
+              </div>
               <strong>{v}</strong>
+              <span className="metric-caption">
+                {k === 'completed_tasks'
+                  ? 'Across all projects'
+                  : k === 'pending_tasks'
+                    ? 'Ready for a next step'
+                    : 'In your workspace'}
+              </span>
             </article>
           ))}
         </div>
       ) : (
         !s.error && <Loading />
       )}
-      <h2>Recent projects</h2>
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p>
+          <h2>Recent projects</h2>
+        </div>
+        <button
+          className="secondary"
+          onClick={exportBackup}
+          disabled={exporting || !user}
+        >
+          <Download size={15} aria-hidden="true" />{' '}
+          {exporting ? 'Preparing…' : 'Export backup'}
+        </button>
+      </div>
       {p.data ? <ProjectCards projects={p.data.slice(0, 6)} /> : !p.error && <Loading />}
     </>
   );
@@ -424,12 +598,24 @@ function Dashboard() {
 function ProjectCards({ projects }: { projects: Project[] }) {
   return projects.length ? (
     <div className="cards">
-      {projects.map((p) => (
-        <Link className="project-card" key={p.id} to={'/projects/' + p.id}>
-          <Folder />
+      {projects.map((p, index) => (
+        <Link
+          className="project-card"
+          key={p.id}
+          to={'/projects/' + p.id}
+          style={{ animationDelay: `${index * 55}ms` }}
+        >
+          <div className="project-card-top">
+            <span className={'project-card-icon project-tone-' + (index % 4)}>
+              <FolderKanban aria-hidden="true" />
+            </span>
+            <ArrowUpRight className="project-arrow" aria-hidden="true" size={17} />
+          </div>
           <h3>{p.name}</h3>
-          <p>{p.description || 'No description'}</p>
-          <span>Open project →</span>
+          <p>{p.description || 'A clear space for the work ahead.'}</p>
+          <span className="project-open">
+            Open project <ArrowUpRight size={14} aria-hidden="true" />
+          </span>
         </Link>
       ))}
     </div>
@@ -726,7 +912,8 @@ function TaskList({
                   const columnTasks = data.data.filter((t) => t.status === s);
                   return (
                     <section key={s}>
-                      <div className="column-heading">
+                      <div className={'column-heading status-' + s}>
+                        <span className="status-indicator" aria-hidden="true" />
                         <h3>{label(s)}</h3>
                         <span className="column-count">{columnTasks.length}</span>
                       </div>
