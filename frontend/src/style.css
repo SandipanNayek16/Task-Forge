@@ -2361,6 +2361,81 @@ dd {
 .showcase-row > small {
   font-size: 7px;
 }
+.landing-dark .showcase-window {
+  background: #151713;
+  border-color: #30342d;
+  color: #f0eee6;
+  box-shadow: 0 28px 90px #0004;
+}
+.landing-dark .showcase-sidebar {
+  background: #11130f;
+  border-right-color: #30342d;
+  color: #a0a49a;
+}
+.landing-dark .showcase-logo,
+.landing-dark .showcase-topline b,
+.landing-dark .showcase-greeting h3 {
+  color: #f0eee6;
+}
+.landing-dark .showcase-sidebar > span.showcase-active {
+  background: #252a23;
+  color: #f0eee6;
+}
+.landing-dark .showcase-side-bottom {
+  border-top-color: #30342d;
+}
+.landing-dark .showcase-topline,
+.landing-dark .showcase-greeting,
+.landing-dark .showcase-table-head {
+  color: #a0a49a;
+}
+.landing-dark .demo-label {
+  border-color: #3a4036;
+  color: #b4b6ad;
+}
+.landing-dark .showcase-greeting small,
+.landing-dark .showcase-metrics small,
+.landing-dark .showcase-table-head,
+.landing-dark .showcase-row > span:nth-child(3),
+.landing-dark .showcase-row > small {
+  color: #a0a49a;
+}
+.landing-dark .showcase-greeting > span {
+  background: #c49268;
+  color: #171914;
+}
+.landing-dark .showcase-metrics,
+.landing-dark .showcase-metrics > div {
+  border-color: #30342d;
+}
+.landing-dark .showcase-metrics i {
+  color: #b4b6ad;
+}
+.landing-dark .showcase-projects .showcase-table-head,
+.landing-dark .showcase-row {
+  border-color: #30342d;
+}
+.landing-dark .showcase-table-head span {
+  color: #b4c7a7;
+}
+.landing-dark .showcase-project-icon {
+  background: #332a22;
+  color: #dfb58f;
+}
+.landing-dark .showcase-project-icon.c1 {
+  background: #242e24;
+  color: #b4c7a7;
+}
+.landing-dark .showcase-project-icon.c2 {
+  background: #272b35;
+  color: #bac4d8;
+}
+.landing-dark .showcase-bar {
+  background: #30342d;
+}
+.landing-dark .showcase-bar i {
+  background: #9aaa8e;
+}
 .showcase-caption {
   display: flex;
   align-items: center;
@@ -2527,6 +2602,16 @@ dd {
 .mini-people i:nth-child(3) {
   background: #d9dce4;
 }
+.landing-dark .mini-people i {
+  background: #39362f;
+  color: #e4d1bd;
+}
+.landing-dark .mini-people i:nth-child(2) {
+  background: #2d382d;
+}
+.landing-dark .mini-people i:nth-child(3) {
+  background: #303441;
+}
 .mini-people span {
   font-size: 9px;
   color: var(--land-copy);
@@ -2686,6 +2771,10 @@ dd {
   font: 9px var(--font-mono);
   font-style: normal;
   color: #58564f;
+}
+.landing-dark .policy-person > i {
+  background: #34382f;
+  color: #f0eee6;
 }
 .policy-person > span {
   display: flex;
