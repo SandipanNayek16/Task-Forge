@@ -1,6 +1,6 @@
 # TaskForge Production Verification
 
-**Last checked:** 2026-12-01
+**Last checked:** 2026-12-02
 **Frontend:** https://frontend-task-forge.vercel.app/
 **Backend:** https://task-forge-0k5w.onrender.com/
 **Repository:** https://github.com/SandipanNayek16/Task-Forge
@@ -35,7 +35,7 @@
 
 ## Dependency audit
 
-`pip-audit` reports no known backend vulnerabilities after updating FastAPI, Starlette, PyJWT, and pytest. `npm audit` reports two moderate React Router v6 advisories: open redirect handling for untrusted backslash paths and constructor injection in SSR hydration. TaskForge is a client rendered SPA with no SSR hydration, and its navigation paths use fixed routes or server-generated UUIDs. The v6 line has no patched release; npm offers a v7 major upgrade. Vite advisories are resolved. Reassess Router v7 before a future routing upgrade.
+`pip-audit` reported no known backend vulnerabilities after updating FastAPI, Starlette, PyJWT, and pytest. A fresh frontend audit on 2026-12-02 found four React Router advisories, including a high severity route matching ReDoS. `react-router-dom` is now pinned to 7.18.7, which includes the fixes; `npm audit` reports zero vulnerabilities. The Vite advisories remain resolved. The backend audit tool is not installed in this local environment, so its prior clean result is retained from the earlier audit and CI checks cover backend tests, migration, and startup validation.
 
 ## Post-deployment checks
 
