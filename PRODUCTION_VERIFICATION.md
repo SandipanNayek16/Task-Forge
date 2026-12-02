@@ -11,7 +11,8 @@
 |---|---|---|
 | Local backend regression suite | Pass | 28 passed; PostgreSQL-only case skips without `TEST_POSTGRES_URL` |
 | Full backend suite with PostgreSQL | Pass | 29 passed against a disposable PostgreSQL 16 Docker container; Alembic migration was applied first. The temporary container was removed after the run. |
-| Frontend TypeScript and production build | Pass | `npm run build` completed successfully with Vite 6.4.6 and React Router 7.18.7; `npm audit` reports zero vulnerabilities |
+| Frontend TypeScript and production build | Pass | `npm run format:check`, `npx tsc --noEmit`, and `npm run build` pass. The React Router client-only directive warning is filtered narrowly; other Rollup warnings remain visible. `npm audit` reports zero vulnerabilities. |
+| Backend test dependency warning | Pass | Replaced deprecated `httpx` test-client dependency with `httpx2`; all 29 PostgreSQL-backed tests pass without the dependency deprecation warning. |
 | Alembic migrations | Pass | Completed against a unique temporary SQLite database and the Compose PostgreSQL service; no production database was used |
 | Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
 | Frontend root | Pass | Vercel returned HTTP 200 |
@@ -21,6 +22,7 @@
 | Neon database | Created | A new project named `TaskForge Production` and database `taskforge` were created in the existing Free Neon organization, in Singapore. It is separate from `SanDY_CarDealer`. The Free plan has usage limits; see operational notes below. |
 | Direct Render health | Pass | Direct `GET /api/v1/health` returned HTTP 200 with `Cache-Control: no-store` after the hardened backend deployed. |
 | Production auth and refresh cookie | Pass | Production registration/login, `/auth/me`, refresh rotation, replay rejection, and logout passed. The cookie was `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`; logout revoked the session and cleared the cookie. |
+| Post-hardening production refresh-cookie recheck | Partial | After deploy `f230a13`, the unauthenticated refresh endpoint returned HTTP 401 and its clearing cookie included `Secure`, `HttpOnly`, `SameSite=Strict`, and `Path=/api/v1/auth`, with `Cache-Control: no-store`. A new successful sign-in was not replayed because the designated account credentials were not available in this session. |
 | Docker Compose startup smoke test | Pass | In an isolated temporary Compose project, Postgres, backend, and frontend all became healthy. Frontend root and `/api/v1/health` through the frontend proxy both returned HTTP 200; the temporary project and volume were removed. |
 | Backend formatting and static checks | Pass | Ruff formatting check and selected correctness lint rules (`E4`, `E7`, `E9`, `F`) pass. |
 | GitHub Actions | Pass | Run [46882229704](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46882229704) completed successfully for application commit `6b1941c`; backend, frontend, and Docker jobs all passed. |
