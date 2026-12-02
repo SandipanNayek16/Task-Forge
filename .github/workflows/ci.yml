@@ -71,7 +71,8 @@ jobs:
         run: npm run build
       - name: Validate vercel.json
         working-directory: frontend
-        run: node -e "const config = JSON.parse(require('fs').readFileSync('vercel.json', 'utf8')); const apiHeaders = config.headers?.find((rule) => rule.source === '/api/:path*')?.headers ?? []; if (!apiHeaders.some((header) => header.key.toLowerCase() === 'cache-control' && header.value === 'no-store')) throw new Error('API responses must use Cache-Control: no-store');"
+        run: |
+          node -e 'const config = JSON.parse(require("fs").readFileSync("vercel.json", "utf8")); const apiHeaders = config.headers?.find((rule) => rule.source === "/api/:path*")?.headers ?? []; if (!apiHeaders.some((header) => header.key.toLowerCase() === "cache-control" && header.value === "no-store")) throw new Error("API responses must use Cache-Control: no-store");'
 
   docker:
     needs: [backend, frontend]
