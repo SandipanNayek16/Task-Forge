@@ -17,13 +17,13 @@
 | Frontend root | Pass | Vercel returned HTTP 200 |
 | Backend health through Vercel | Pass | HTTP 200 with `Cache-Control: no-store` and `Pragma: no-cache` after adding explicit Vercel response-header rules for `/api/*` |
 | Current production database | Pass | A new TaskForge-specific Neon Postgres project is connected to Render. Alembic created the expected tables. The designated verification account remains; temporary project/task data was removed. The earlier workspace records remain unrecovered. |
-| Render backend deployment | Pass | Commit `532ffdc` is live. The first attempt stopped because `JWT_SECRET` was not configured; after setting a new strong secret and the dedicated `DATABASE_URL`, the deployment succeeded and Alembic migrated the new database. Existing auth sessions were invalidated by the secret change. |
+| Render backend deployment | Pass | Security hardening from `532ffdc` and application audit commit `6b1941c` are live. Post-deploy login and protected profile access passed for the verification account created before deployment, confirming the account record remained available after the deploy. |
 | Neon database | Created | A new project named `TaskForge Production` and database `taskforge` were created in the existing Free Neon organization, in Singapore. It is separate from `SanDY_CarDealer`. The Free plan has usage limits; see operational notes below. |
 | Direct Render health | Pass | Direct `GET /api/v1/health` returned HTTP 200 with `Cache-Control: no-store` after the hardened backend deployed. |
 | Production auth and refresh cookie | Pass | Production registration/login, `/auth/me`, refresh rotation, replay rejection, and logout passed. The cookie was `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`; logout revoked the session and cleared the cookie. |
-| Docker Compose configuration/build | Pass | `docker compose config -q` and `docker compose build` passed for both backend and frontend images. |
+| Docker Compose startup smoke test | Pass | In an isolated temporary Compose project, Postgres, backend, and frontend all became healthy. Frontend root and `/api/v1/health` through the frontend proxy both returned HTTP 200; the temporary project and volume were removed. |
 | Backend formatting and static checks | Pass | Ruff formatting check and selected correctness lint rules (`E4`, `E7`, `E9`, `F`) pass. |
-| GitHub Actions | Pass | Run [46850783243](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46850783243) completed successfully for `2c8d561`, including the API no-store configuration check. A fresh run for the final audit commit is pending. |
+| GitHub Actions | Pass | Run [46882229704](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46882229704) completed successfully for application commit `6b1941c`; backend, frontend, and Docker jobs all passed. |
 | Vercel deployment record | Not verified | The Vercel connector requires reauthentication. Public checks confirm the frontend and new API cache headers are live. |
 | Maximum-length mobile layout | Pass | A 150-character project name and 10,000-character project description, plus a 200-character task title and 10,000-character task description, saved and rendered at 375px and 320px widths with no horizontal overflow. Temporary project/task data was deleted. |
 
@@ -45,7 +45,6 @@
 
 ## Remaining operational checks
 
-- Confirm new records persist after a Render restart; this audit did not restart the production service.
 - Review Neon Free usage and establish an appropriate backup plan before relying on the service for critical production data.
 - If a separately held backup or provider snapshot of the earlier workspace is found, validate it before restoring into a separate branch or database. The earlier workspace data remains unrecovered.
 - The Vercel connector still requires reauthentication to inspect deployment metadata; public endpoint and browser behavior checks pass.
