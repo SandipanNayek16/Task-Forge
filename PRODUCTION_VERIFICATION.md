@@ -33,6 +33,7 @@
 - Project locking precedes task locking and task lookup is repeated after lock acquisition. SQLite foreign-key checks are active. No schema change was required, so no new migration was added.
 - Automated tests never connect to the production Neon URL. The CI PostgreSQL URL points only to the job's temporary service.
 - The earlier report listed temporary audit users in Neon. They were intentionally left untouched; no production user or data was deleted during this work.
+- Render's last successful revision has no `DATABASE_URL` and its code defaults to `sqlite:///./local.db`. The Render service has no attached disk or Render-managed Postgres instance. The live data source and persistence therefore remain unconfirmed; do not point production at Neon until both datasets are checked and any needed export/import is planned.
 
 ## Dependency audit
 
