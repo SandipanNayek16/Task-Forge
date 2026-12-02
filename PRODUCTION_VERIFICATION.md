@@ -6,11 +6,15 @@ The current UI transformation is on `codex/taskforge-awwwards-transformation` an
 
 Current implementation adds the public landing experience and sample-workspace preview, original brand mark, self-hosted variable fonts, responsive theme controls, command palette, keyboard-accessible Kanban drag-and-drop using server-authoritative updates, and a lazy R3F Forge Engine with a CSS fallback. It preserves the existing authentication/session and API flow. The 3D chunk is intentionally deferred; its measured bundle is about 891 kB minified (238 kB gzip), so a real-device mobile performance review remains a deployment gate.
 
+The latest local-only feature pass adds task quick view, list/board/calendar/activity views, project progress summaries, task status feedback, and a stored reduced-motion option. The project summary API is membership-scoped. These source changes have not been deployed.
+
 Local checks for the transformation are recorded below after the latest run. No production credential, account, database, or deployment was used.
 
 | Check | Result | Evidence |
 |---|---|---|
 | Frontend format, tests, build, and dependency audit | Pass with one bundle warning | Prettier check passes; Vitest reports 4/4 passing; TypeScript and Vite production build pass; full `npm audit` reports 0 vulnerabilities. The deferred Forge Engine chunk is 890.58 kB minified / 237.91 kB gzip and triggers Vite's 500 kB advisory. |
+| Workspace views and motion preference | Pass | Authenticated local dashboard and task controls reviewed in the browser. Four task views and persistent reduced-motion control render with keyboard-accessible labels; the motion preference was toggled and restored. No demo records were written to the signed-in workspace. |
+| Project summary API scope | Pass | Backend workflow verifies empty and populated counts, owner/member visibility, and no records for an unrelated account. |
 | Backend regression suite | Pass | 29 tests passed against the disposable PostgreSQL 16 Compose database; no production database was used. |
 | Isolated full-stack Compose build | Pass with one bundle warning | Frontend, backend and Postgres start healthy. The QA build reproduces the same deferred Forge Engine size advisory; npm reports 0 vulnerabilities. |
 | Responsive app layouts | Pass | Mobile drawer verified as a vertical full-height navigation; task filters fit at 360, 390 and 430 px. Document/body widths matched viewport at 360, 390, 430, 768, 1024 and 1366 px. At 808 px, dashboard decorative labels are hidden to prevent clipping. |

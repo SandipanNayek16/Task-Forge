@@ -57,6 +57,17 @@ def test_workflow():
         login(c, "outsider")
         p = a.post("/api/v1/projects", json={"name": "Demo"}).json()["data"]["id"]
         path = "/api/v1/projects/" + p
+        project_summary = a.get("/api/v1/projects/summary").json()["data"]
+        assert project_summary == [
+            {
+                "project_id": p,
+                "total_tasks": 0,
+                "completed_tasks": 0,
+                "latest_task_update": None,
+                "status_counts": {"todo": 0, "in_progress": 0, "completed": 0},
+            }
+        ]
+        assert c.get("/api/v1/projects/summary").json()["data"] == []
         assert c.get(path).status_code == 404
         assert (
             a.post(path + "/members", json={"email": "member@example.com"}).status_code
@@ -66,6 +77,13 @@ def test_workflow():
         t = b.post(
             path + "/tasks", json={"title": "Task", "assignee_id": member}
         ).json()["data"]["id"]
+        member_summary = b.get("/api/v1/projects/summary").json()["data"]
+        assert member_summary[0]["total_tasks"] == 1
+        assert member_summary[0]["status_counts"] == {
+            "todo": 1,
+            "in_progress": 0,
+            "completed": 0,
+        }
         tp = "/api/v1/tasks/" + t
         assert a.patch(tp, json={"title": "Denied"}).status_code == 403
         assert b.patch(tp, json={"status": "completed"}).status_code == 403
@@ -83,6 +101,16 @@ def test_workflow():
         assert a.delete(tp).status_code == 403
         assert c.get("/api/v1/tasks").json()["data"] == []
         assert a.get("/api/v1/dashboard/stats").json()["data"]["completed_tasks"] == 1
+        summary = a.get("/api/v1/projects/summary").json()["data"]
+        assert summary[0]["project_id"] == p
+        assert summary[0]["total_tasks"] == 1
+        assert summary[0]["completed_tasks"] == 1
+        assert isinstance(summary[0]["latest_task_update"], str)
+        assert summary[0]["status_counts"] == {
+            "todo": 0,
+            "in_progress": 0,
+            "completed": 1,
+        }
         assert a.post("/api/v1/auth/logout").status_code == 204
         assert a.get(path).status_code == 401
     finally:

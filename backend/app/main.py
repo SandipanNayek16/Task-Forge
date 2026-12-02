@@ -293,6 +293,50 @@ def projects(user=Depends(current), s=Depends(db)):
     )
 
 
+@r.get("/projects/summary")
+def project_summaries(user=Depends(current), s=Depends(db)):
+    items = list(
+        s.scalars(
+            select(Project)
+            .where(Project.id.in_(visible_projects(user.id)))
+            .order_by(Project.created_at.desc())
+        )
+    )
+    if not items:
+        return ok([])
+    ids = [item.id for item in items]
+    grouped = s.execute(
+        select(Task.project_id, Task.status, func.count(), func.max(Task.updated_at))
+        .where(Task.project_id.in_(ids))
+        .group_by(Task.project_id, Task.status)
+    ).all()
+    counts: dict[str, dict[str, int]] = {project_id: {} for project_id in ids}
+    last_update: dict[str, datetime] = {}
+    for project_id, status, amount, updated_at in grouped:
+        counts[project_id][status] = amount
+        if updated_at and (
+            project_id not in last_update or updated_at > last_update[project_id]
+        ):
+            last_update[project_id] = updated_at
+    return ok(
+        [
+            {
+                "project_id": item.id,
+                "total_tasks": sum(counts[item.id].values()),
+                "completed_tasks": counts[item.id].get("completed", 0),
+                "latest_task_update": (
+                    last_update[item.id].isoformat() if item.id in last_update else None
+                ),
+                "status_counts": {
+                    status: counts[item.id].get(status, 0)
+                    for status in ("todo", "in_progress", "completed")
+                },
+            }
+            for item in items
+        ]
+    )
+
+
 @r.post("/projects", status_code=201)
 def create_project(body: ProjectInput, user=Depends(current), s=Depends(db)):
     item = Project(**body.model_dump(), owner_id=user.id)

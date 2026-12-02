@@ -67,12 +67,22 @@ import {
   LayoutGrid,
   List as ListIcon,
   X,
+  ChevronLeft,
+  ChevronRight,
+  Check,
 } from 'lucide-react';
 import { ApiError, api, refresh, setToken } from './api';
 import './style.css';
 const LandingPage = React.lazy(() => import('./LandingPage'));
 type User = { id: string; name: string; email: string };
 type Project = { id: string; name: string; description: string; owner_id: string };
+type ProjectStats = {
+  project_id: string;
+  total_tasks: number;
+  completed_tasks: number;
+  status_counts: Record<string, number>;
+  latest_task_update: string | null;
+};
 type Task = {
   id: string;
   project_id: string;
@@ -118,6 +128,18 @@ function savedTheme() {
 function persistTheme(light: boolean) {
   try {
     localStorage.setItem('taskforge-theme', light ? 'light' : 'dark');
+  } catch {}
+}
+function savedMotionReduction() {
+  try {
+    return localStorage.getItem('taskforge-motion') === 'reduced';
+  } catch {
+    return false;
+  }
+}
+function persistMotionReduction(reduced: boolean) {
+  try {
+    localStorage.setItem('taskforge-motion', reduced ? 'reduced' : 'full');
   } catch {}
 }
 function useLoad<T>(path: string) {
@@ -350,6 +372,7 @@ function Shell({ children }: { children: ReactNode }) {
         ? 'Task details'
         : 'Overview';
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(savedMotionReduction);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
   const [searchProjects, setSearchProjects] = useState<Project[]>([]);
@@ -423,6 +446,10 @@ function Shell({ children }: { children: ReactNode }) {
     L(value);
     persistTheme(value);
   }
+  function setMotionReduction(value: boolean) {
+    setReducedMotion(value);
+    persistMotionReduction(value);
+  }
   async function logout() {
     try {
       await api('/auth/logout', 'POST');
@@ -433,7 +460,11 @@ function Shell({ children }: { children: ReactNode }) {
     }
   }
   return (
-    <div className={'shell ' + (light ? 'light' : 'dark')}>
+    <div
+      className={
+        'shell ' + (light ? 'light' : 'dark') + (reducedMotion ? ' motion-reduced' : '')
+      }
+    >
       {mobileNavOpen && (
         <button
           className="nav-scrim"
@@ -476,6 +507,17 @@ function Shell({ children }: { children: ReactNode }) {
           >
             {light ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
             {light ? 'Dark mode' : 'Light mode'}
+          </button>
+          <button
+            className="ghost motion-toggle"
+            aria-label={
+              reducedMotion ? 'Enable interface motion' : 'Reduce interface motion'
+            }
+            aria-pressed={reducedMotion}
+            onClick={() => setMotionReduction(!reducedMotion)}
+          >
+            <Sparkles aria-hidden="true" />
+            {reducedMotion ? 'Motion reduced' : 'Reduce motion'}
           </button>
           <div className="profile">
             <span className="avatar">{user?.name?.slice(0, 1).toUpperCase()}</span>
@@ -702,6 +744,7 @@ async function downloadWorkspaceBackup(account: User) {
 function Dashboard() {
   const s = useLoad<Record<string, number>>('/dashboard/stats'),
     p = useLoad<Project[]>('/projects'),
+    projectStats = useLoad<ProjectStats[]>('/projects/summary'),
     { user } = useContext(Auth),
     [exporting, setExporting] = useState(false),
     [exportError, setExportError] = useState('');
@@ -828,7 +871,14 @@ function Dashboard() {
           </div>
         </div>
       </section>
-      <Notice error={s.error || p.error || exportError} />
+      <Notice
+        error={
+          s.error ||
+          p.error ||
+          (projectStats.errorStatus === 404 ? '' : projectStats.error) ||
+          exportError
+        }
+      />
       {s.data ? (
         <div className="stats">
           {Object.entries(s.data).map(([k, v], index) => (
@@ -867,17 +917,27 @@ function Dashboard() {
           {exporting ? 'Preparing…' : 'Export backup'}
         </button>
       </div>
-      {p.data ? <ProjectCards projects={p.data.slice(0, 6)} /> : !p.error && <Loading />}
+      {p.data ? (
+        <ProjectCards
+          projects={p.data.slice(0, 6)}
+          stats={projectStats.errorStatus === 404 ? undefined : projectStats.data || []}
+        />
+      ) : (
+        !p.error && <Loading />
+      )}
     </>
   );
 }
 function ProjectCards({
   projects,
   view = 'grid',
+  stats,
 }: {
   projects: Project[];
   view?: 'grid' | 'list';
+  stats?: ProjectStats[];
 }) {
+  const statsByProject = new Map((stats || []).map((entry) => [entry.project_id, entry]));
   return projects.length ? (
     <div className={'cards ' + (view === 'list' ? 'cards-list' : '')}>
       {projects.map((p, index) => (
@@ -896,6 +956,12 @@ function ProjectCards({
           </div>
           <h3>{p.name}</h3>
           <p>{p.description || 'A clear space for the work ahead.'}</p>
+          {stats && (
+            <>
+              <ProjectProgress stats={statsByProject.get(p.id)} />
+              <ProjectActivityPreview stats={statsByProject.get(p.id)} />
+            </>
+          )}
           <span className="project-open">
             Open project <ArrowUpRight size={14} aria-hidden="true" />
           </span>
@@ -907,6 +973,109 @@ function ProjectCards({
       <strong>No projects yet</strong>
       <p>Projects you create or join will show up here.</p>
     </Empty>
+  );
+}
+function ProjectProgress({ stats }: { stats?: ProjectStats }) {
+  if (!stats) return <span className="project-progress-loading" aria-hidden="true" />;
+  const progress =
+    stats.total_tasks > 0 ? (stats.completed_tasks / stats.total_tasks) * 100 : 0;
+  return (
+    <div className="project-progress">
+      <div className="project-progress-label">
+        <span>Progress</span>
+        <span>
+          {stats.completed_tasks} / {stats.total_tasks}
+        </span>
+      </div>
+      <div
+        className="project-progress-track"
+        role="progressbar"
+        aria-label="Project task completion"
+        aria-valuemin={0}
+        aria-valuemax={stats.total_tasks || 1}
+        aria-valuenow={stats.completed_tasks}
+        aria-valuetext={`${stats.completed_tasks} of ${stats.total_tasks} tasks completed`}
+      >
+        <span style={{ width: `${progress}%` }} />
+      </div>
+    </div>
+  );
+}
+function ProjectActivityPreview({ stats }: { stats?: ProjectStats }) {
+  if (!stats) return null;
+  return (
+    <span
+      className="project-card-activity"
+      title={
+        stats.latest_task_update
+          ? `Latest task update ${formatTimestamp(stats.latest_task_update)}`
+          : 'No task activity yet'
+      }
+    >
+      <Activity size={12} aria-hidden="true" />
+      {stats.latest_task_update
+        ? `Updated ${formatDate(stats.latest_task_update)}`
+        : 'No task activity yet'}
+    </span>
+  );
+}
+function ProjectInsights({
+  stats,
+  unavailable = false,
+}: {
+  stats?: ProjectStats;
+  unavailable?: boolean;
+}) {
+  if (unavailable) {
+    return (
+      <div className="project-insights-unavailable" role="status">
+        Project analytics will appear after the workspace API is updated.
+      </div>
+    );
+  }
+  if (!stats)
+    return (
+      <div className="project-insights-loading" role="status">
+        Loading project analytics…
+      </div>
+    );
+  const total = Math.max(stats.total_tasks, 1);
+  return (
+    <section className="project-insights" aria-labelledby="project-insights-title">
+      <div className="task-analytics-heading">
+        <div>
+          <p className="eyebrow">PROJECT ANALYTICS</p>
+          <h2 id="project-insights-title">Work in motion</h2>
+        </div>
+        <span className="analytics-scope">
+          {stats.completed_tasks} of {stats.total_tasks} complete
+        </span>
+      </div>
+      <div
+        className="project-status-chart"
+        role="img"
+        aria-label={`${stats.status_counts.todo} to do, ${stats.status_counts.in_progress} in progress, ${stats.status_counts.completed} completed`}
+      >
+        {statuses.map((status) => {
+          const count = stats.status_counts[status] || 0;
+          return count ? (
+            <span
+              className={`project-status-segment status-${status}`}
+              key={status}
+              style={{ width: `${(count / total) * 100}%` }}
+            />
+          ) : null;
+        })}
+      </div>
+      <div className="analytics-legend">
+        {statuses.map((status) => (
+          <span className={`analytics-${status}`} key={status}>
+            <i aria-hidden="true" /> {label(status)}{' '}
+            <strong>{stats.status_counts[status] || 0}</strong>
+          </span>
+        ))}
+      </div>
+    </section>
   );
 }
 function ProjectDialog({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
@@ -986,6 +1155,7 @@ function ProjectForm({ project, onSave }: { project?: Project; onSave: () => voi
 }
 function Projects() {
   const p = useLoad<Project[]>('/projects'),
+    projectStats = useLoad<ProjectStats[]>('/projects/summary'),
     [open, O] = useState(false),
     [search, S] = useState(''),
     [scope, SC] = useState('all'),
@@ -1020,6 +1190,7 @@ function Projects() {
           onSave={() => {
             O(false);
             p.reload();
+            projectStats.reload();
           }}
         />
       )}
@@ -1062,10 +1233,17 @@ function Projects() {
           </button>
         </div>
       </div>
-      <Notice error={p.error} />
+      <Notice
+        error={p.error || (projectStats.errorStatus === 404 ? '' : projectStats.error)}
+      />
       {p.data ? (
         filtered.length ? (
-          <ProjectCards projects={filtered} view={view} />
+          <ProjectCards
+            key={view}
+            projects={filtered}
+            view={view}
+            stats={projectStats.errorStatus === 404 ? undefined : projectStats.data || []}
+          />
         ) : (
           <Empty>
             {search || scope !== 'all'
@@ -1189,17 +1367,40 @@ function KanbanColumn({ status, children }: { status: string; children: ReactNod
   );
 }
 
-function SortableTaskCard({ task }: { task: Task }) {
+function SortableTaskCard({
+  task,
+  onOpen,
+  celebrating,
+}: {
+  task: Task;
+  onOpen: (id: string) => void;
+  celebrating: boolean;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id });
   return (
     <article
       ref={setNodeRef}
-      className={`task task-sortable${isDragging ? ' is-dragging' : ''}`}
+      className={`task task-sortable${isDragging ? ' is-dragging' : ''}${celebrating ? ' task-celebrating' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onPointerMove={trackPointerLight}
     >
-      <Link className="task-sortable-link" to={'/tasks/' + encodeURIComponent(task.id)}>
+      <Link
+        className="task-sortable-link"
+        to={'/tasks/' + encodeURIComponent(task.id)}
+        onClick={(event) => {
+          if (
+            event.button ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          event.preventDefault();
+          onOpen(task.id);
+        }}
+      >
         <span className={'pill ' + task.priority}>{label(task.priority)}</span>
         <strong>{task.title}</strong>
         <span>
@@ -1219,24 +1420,400 @@ function SortableTaskCard({ task }: { task: Task }) {
   );
 }
 
+function TaskAnalytics({
+  tasks,
+  page,
+  total,
+}: {
+  tasks: Task[];
+  page: number;
+  total: number;
+}) {
+  const counts = Object.fromEntries(
+    statuses.map((status) => [
+      status,
+      tasks.filter((task) => task.status === status).length,
+    ]),
+  );
+  const completed = counts.completed || 0;
+  const ratio = tasks.length ? (completed / tasks.length) * 100 : 0;
+  return (
+    <section className="task-analytics" aria-labelledby="task-analytics-title">
+      <div className="task-analytics-heading">
+        <div>
+          <p className="eyebrow">PROJECT PULSE</p>
+          <h2 id="task-analytics-title">Task progress</h2>
+        </div>
+        <span className="analytics-scope">
+          {tasks.length} shown · {total} total
+        </span>
+      </div>
+      <div
+        className="analytics-progress"
+        role="img"
+        aria-label={`${completed} of ${tasks.length} tasks on page ${page} completed`}
+      >
+        <span className="analytics-progress-complete" style={{ width: `${ratio}%` }} />
+      </div>
+      <div className="analytics-legend">
+        {statuses.map((status) => (
+          <span className={`analytics-${status}`} key={status}>
+            <i aria-hidden="true" />
+            {label(status)} <strong>{counts[status]}</strong>
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TaskActivity({
+  tasks,
+  onOpen,
+}: {
+  tasks: Task[];
+  onOpen: (id: string) => void;
+}) {
+  const events = tasks
+    .flatMap((task) => {
+      const created = Date.parse(task.created_at);
+      const updated = Date.parse(task.updated_at);
+      const items = Number.isFinite(created)
+        ? [{ id: `${task.id}-created`, task, at: task.created_at, label: 'Task created' }]
+        : [];
+      if (Number.isFinite(updated) && updated - created > 60_000) {
+        items.push({
+          id: `${task.id}-updated`,
+          task,
+          at: task.updated_at,
+          label: 'Task updated',
+        });
+      }
+      return items;
+    })
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, 12);
+  return events.length ? (
+    <section className="activity-panel" aria-labelledby="activity-title">
+      <div className="task-analytics-heading">
+        <div>
+          <p className="eyebrow">RECENT CHANGES</p>
+          <h2 id="activity-title">Activity timeline</h2>
+        </div>
+        <span className="analytics-scope">From the current page</span>
+      </div>
+      <ol className="activity-timeline">
+        {events.map((event, index) => (
+          <li key={event.id} style={{ animationDelay: `${index * 45}ms` }}>
+            <span
+              className={`activity-marker status-${event.task.status}`}
+              aria-hidden="true"
+            />
+            <div>
+              <span className="activity-event-label">{event.label}</span>
+              <button
+                className="activity-task-link"
+                onClick={() => onOpen(event.task.id)}
+              >
+                {event.task.title}
+              </button>
+              <time dateTime={event.at}>{formatTimestamp(event.at)}</time>
+            </div>
+            <span className={`pill ${event.task.priority}`}>
+              {label(event.task.priority)}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ) : (
+    <Empty>No activity is available for the tasks on this page yet.</Empty>
+  );
+}
+
+function TaskCalendar({
+  tasks,
+  onOpen,
+}: {
+  tasks: Task[];
+  onOpen: (id: string) => void;
+}) {
+  const today = new Date();
+  const [month, setMonth] = useState(
+    () => new Date(Date.UTC(today.getFullYear(), today.getMonth(), 1)),
+  );
+  const firstDay = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1));
+  const mondayOffset = (firstDay.getUTCDay() + 6) % 7;
+  const gridStart = new Date(firstDay.getTime() - mondayOffset * 86_400_000);
+  const cells = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(gridStart.getTime() + index * 86_400_000);
+    return { date, key: date.toISOString().slice(0, 10) };
+  });
+  const tasksByDate = tasks.reduce<Record<string, Task[]>>((groups, task) => {
+    const key = task.due_date?.slice(0, 10);
+    if (key) (groups[key] ||= []).push(task);
+    return groups;
+  }, {});
+  const todayKey = new Date(
+    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()),
+  )
+    .toISOString()
+    .slice(0, 10);
+  const monthLabel = new Intl.DateTimeFormat(undefined, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(month);
+  return (
+    <section className="calendar-panel" aria-label="Task due dates calendar">
+      <div className="calendar-toolbar">
+        <div>
+          <p className="eyebrow">DUE DATES</p>
+          <h2>{monthLabel}</h2>
+        </div>
+        <div className="calendar-controls" aria-label="Calendar month controls">
+          <button
+            className="secondary icon-button"
+            aria-label="Previous month"
+            onClick={() =>
+              setMonth(
+                (value) =>
+                  new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth() - 1, 1)),
+              )
+            }
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <button
+            className="secondary icon-button"
+            aria-label="Next month"
+            onClick={() =>
+              setMonth(
+                (value) =>
+                  new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth() + 1, 1)),
+              )
+            }
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+      <p className="calendar-note">
+        Due dates for tasks on this page. Choose a task to open its details.
+      </p>
+      <div className="calendar-weekdays" aria-hidden="true">
+        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
+          <span key={day}>{day}</span>
+        ))}
+      </div>
+      <div
+        className="calendar-grid"
+        key={`${month.getUTCFullYear()}-${month.getUTCMonth()}`}
+      >
+        {cells.map(({ date, key }, index) => {
+          const dayTasks = tasksByDate[key] || [];
+          const inMonth = date.getUTCMonth() === month.getUTCMonth();
+          return (
+            <div
+              className={`calendar-day${inMonth ? '' : ' is-outside'}${key === todayKey ? ' is-today' : ''}`}
+              key={key}
+              style={{ animationDelay: `${index * 7}ms` }}
+            >
+              <span className="calendar-date">{date.getUTCDate()}</span>
+              <div className="calendar-day-tasks">
+                {dayTasks.slice(0, 3).map((task) => (
+                  <button
+                    className={`calendar-task status-${task.status}`}
+                    key={task.id}
+                    title={task.title}
+                    onClick={() => onOpen(task.id)}
+                  >
+                    {task.title}
+                  </button>
+                ))}
+                {dayTasks.length > 3 && (
+                  <span className="calendar-more">+{dayTasks.length - 3} more</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="calendar-undated">
+        {tasks.filter((task) => !task.due_date).length} tasks on this page have no due
+        date.
+      </p>
+    </section>
+  );
+}
+
+function TaskQuickView({
+  id,
+  onClose,
+  onTaskChange,
+}: {
+  id: string;
+  onClose: () => void;
+  onTaskChange: (task: Task) => void;
+}) {
+  const taskState = useLoad<Task>('/tasks/' + encodeURIComponent(id)),
+    { user } = useContext(Auth),
+    dialog = React.useRef<HTMLDialogElement>(null),
+    [saving, setSaving] = useState(false),
+    [error, setError] = useState('');
+  useEffect(() => {
+    const current = dialog.current;
+    if (!current) return;
+    current.showModal();
+    return () => {
+      if (current.open) current.close();
+    };
+  }, []);
+  async function changeStatus(nextStatus: string) {
+    const task = taskState.data;
+    if (!task || !statuses.includes(nextStatus) || saving || task.status === nextStatus)
+      return;
+    setSaving(true);
+    setError('');
+    try {
+      const result = await api<{ data: Task }>(
+        '/tasks/' + encodeURIComponent(task.id),
+        'PATCH',
+        { status: nextStatus },
+      );
+      onTaskChange(result.data);
+      taskState.reload();
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : 'Task status could not be updated.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+  const task = taskState.data;
+  const canChangeStatus =
+    task && (task.created_by === user?.id || task.assignee_id === user?.id);
+  return (
+    <dialog
+      ref={dialog}
+      className="task-quickview"
+      aria-labelledby="task-quickview-title"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+    >
+      <section className="task-quickview-content">
+        <header className="task-quickview-header">
+          <div>
+            <p className="eyebrow">TASK DETAILS</p>
+            <span className="task-quickview-id">
+              {task ? `TF-${task.id.slice(0, 6)}` : 'Loading task'}
+            </span>
+          </div>
+          <button
+            className="secondary icon-button"
+            aria-label="Close task details"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={17} />
+          </button>
+        </header>
+        {task ? (
+          <h2 id="task-quickview-title">{task.title}</h2>
+        ) : (
+          <h2 id="task-quickview-title" className="sr-only">
+            {taskState.error ? 'Task details unavailable' : 'Loading task details'}
+          </h2>
+        )}
+        {taskState.error ? (
+          <Notice error={taskState.error} />
+        ) : task ? (
+          <>
+            <p className="task-quickview-description">
+              {task.description || 'No description has been added.'}
+            </p>
+            <div className="task-quickview-fields">
+              <div>
+                <span>Status</span>
+                {canChangeStatus ? (
+                  <select
+                    aria-label="Task status"
+                    disabled={saving}
+                    value={task.status}
+                    onChange={(event) => void changeStatus(event.target.value)}
+                  >
+                    {statuses.map((status) => (
+                      <option key={status} value={status}>
+                        {label(status)}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <strong>{label(task.status)}</strong>
+                )}
+              </div>
+              <div>
+                <span>Priority</span>
+                <strong className={`pill ${task.priority}`}>
+                  {label(task.priority)}
+                </strong>
+              </div>
+              <div>
+                <span>Due date</span>
+                <strong>{formatDate(task.due_date)}</strong>
+              </div>
+              <div>
+                <span>Updated</span>
+                <strong>{formatTimestamp(task.updated_at)}</strong>
+              </div>
+            </div>
+            <Notice error={error} />
+            {task.status === 'completed' && (
+              <div className="task-complete-note" role="status">
+                <Check size={15} /> This task is complete.
+              </div>
+            )}
+            <footer className="task-quickview-footer">
+              <Link
+                className="secondary task-full-link"
+                to={`/tasks/${encodeURIComponent(task.id)}`}
+                onClick={() => dialog.current?.close()}
+              >
+                Open full task <ArrowUpRight size={14} />
+              </Link>
+            </footer>
+          </>
+        ) : (
+          !taskState.error && <Loading />
+        )}
+      </section>
+    </dialog>
+  );
+}
+
 function TaskList({
   id,
   mine = false,
   version = 0,
+  onChange,
 }: {
   id?: string;
   mine?: boolean;
   version?: number;
+  onChange?: () => void;
 }) {
   const [search, S] = useState(''),
     [debouncedSearch, DS] = useState(''),
     [status, T] = useState(''),
     [priority, P] = useState(''),
     [page, G] = useState(1),
-    [board, B] = useState(false),
-    [data, D] = useState<{ data: Task[]; pagination: { total_pages: number } } | null>(
-      null,
-    ),
+    [view, V] = useState<'list' | 'board' | 'calendar' | 'activity'>('list'),
+    [quickTaskId, setQuickTaskId] = useState(''),
+    [celebrationId, setCelebrationId] = useState(''),
+    [statusMessage, setStatusMessage] = useState(''),
+    [data, D] = useState<TaskPage | null>(null),
     [error, E] = useState('');
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -1273,20 +1850,66 @@ function TaskList({
       controller.abort();
     };
   }, [id, mine, debouncedSearch, status, priority, page, version]);
+  useEffect(() => {
+    if (!celebrationId) return;
+    const timer = window.setTimeout(() => setCelebrationId(''), 1200);
+    return () => window.clearTimeout(timer);
+  }, [celebrationId]);
+  function applyTaskChange(updated: Task) {
+    D((current) =>
+      current
+        ? {
+            ...current,
+            data: current.data.map((item) => (item.id === updated.id ? updated : item)),
+          }
+        : current,
+    );
+    setCelebrationId(updated.status === 'completed' ? updated.id : '');
+    setStatusMessage(
+      updated.status === 'completed'
+        ? `${updated.title} completed.`
+        : `${updated.title} moved to ${label(updated.status)}.`,
+    );
+    onChange?.();
+  }
   function card(t: Task) {
     return (
-      <Link
-        className="task"
+      <article
+        className={`task task-list-card task-status-${t.status}${celebrationId === t.id ? ' task-celebrating' : ''}`}
         key={t.id}
-        to={'/tasks/' + t.id}
         onPointerMove={trackPointerLight}
       >
-        <span className={'pill ' + t.priority}>{label(t.priority)}</span>
-        <strong>{t.title}</strong>
-        <span>
-          {label(t.status)} · {formatDate(t.due_date)}
-        </span>
-      </Link>
+        <Link
+          className="task-list-link"
+          to={'/tasks/' + encodeURIComponent(t.id)}
+          onClick={(event) => {
+            if (
+              event.button ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            )
+              return;
+            event.preventDefault();
+            setQuickTaskId(t.id);
+          }}
+        >
+          <span className={'pill ' + t.priority}>{label(t.priority)}</span>
+          <strong>{t.title}</strong>
+          <span>
+            {label(t.status)} · {formatDate(t.due_date)}
+          </span>
+        </Link>
+        <button
+          className="quick-view-trigger secondary icon-button"
+          aria-label={`Quick view: ${t.title}`}
+          title="Quick view"
+          onClick={() => setQuickTaskId(t.id)}
+        >
+          <Eye size={15} aria-hidden="true" />
+        </button>
+      </article>
     );
   }
   async function moveTask(event: DragEndEvent) {
@@ -1298,16 +1921,12 @@ function TaskList({
     if (!task || !nextStatus || task.status === nextStatus) return;
     E('');
     try {
-      await api('/tasks/' + encodeURIComponent(task.id), 'PATCH', { status: nextStatus });
-      D(
-        (current) =>
-          current && {
-            ...current,
-            data: current.data.map((item) =>
-              item.id === task.id ? { ...item, status: nextStatus } : item,
-            ),
-          },
+      const result = await api<{ data: Task }>(
+        '/tasks/' + encodeURIComponent(task.id),
+        'PATCH',
+        { status: nextStatus },
       );
+      applyTaskChange(result.data);
     } catch (failure) {
       E((failure as Error).message || 'Task status could not be updated.');
     }
@@ -1358,15 +1977,45 @@ function TaskList({
             </option>
           ))}
         </select>
-        <button className="secondary" onClick={() => B(!board)}>
-          {board ? 'List view' : 'Board view'}
-        </button>
+        <div className="task-view-toggle" role="group" aria-label="Task view">
+          {(
+            [
+              ['list', 'List view', <ListIcon size={15} key="list-icon" />],
+              ['board', 'Board view', <LayoutGrid size={15} key="board-icon" />],
+              [
+                'calendar',
+                'Calendar view',
+                <CalendarDays size={15} key="calendar-icon" />,
+              ],
+              [
+                'activity',
+                'Activity timeline',
+                <Activity size={15} key="activity-icon" />,
+              ],
+            ] as const
+          ).map(([kind, name, icon]) => (
+            <button
+              className="secondary icon-button"
+              key={kind}
+              aria-label={name}
+              aria-pressed={view === kind}
+              title={name}
+              onClick={() => V(kind)}
+            >
+              {icon}
+            </button>
+          ))}
+        </div>
       </div>
       <Notice error={error} />
+      <div className="sr-only" role="status" aria-live="polite">
+        {statusMessage}
+      </div>
       {data ? (
         data.data.length ? (
           <>
-            {board ? (
+            <TaskAnalytics tasks={data.data} page={page} total={data.pagination.total} />
+            {view === 'board' ? (
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCorners}
@@ -1388,7 +2037,12 @@ function TaskList({
                             strategy={verticalListSortingStrategy}
                           >
                             {columnTasks.map((task) => (
-                              <SortableTaskCard key={task.id} task={task} />
+                              <SortableTaskCard
+                                key={task.id}
+                                task={task}
+                                onOpen={setQuickTaskId}
+                                celebrating={celebrationId === task.id}
+                              />
                             ))}
                           </SortableContext>
                         ) : (
@@ -1399,8 +2053,17 @@ function TaskList({
                   })}
                 </div>
               </DndContext>
+            ) : view === 'calendar' ? (
+              <TaskCalendar tasks={data.data} onOpen={setQuickTaskId} />
+            ) : view === 'activity' ? (
+              <TaskActivity tasks={data.data} onOpen={setQuickTaskId} />
             ) : (
-              <div className="task-list">{data.data.map(card)}</div>
+              <div
+                className="task-list task-results"
+                key={`${debouncedSearch}-${status}-${priority}-${page}`}
+              >
+                {data.data.map(card)}
+              </div>
             )}
             <div className="pagination">
               <button
@@ -1433,6 +2096,13 @@ function TaskList({
       ) : (
         !error && <Loading />
       )}
+      {quickTaskId && (
+        <TaskQuickView
+          id={quickTaskId}
+          onClose={() => setQuickTaskId('')}
+          onTaskChange={applyTaskChange}
+        />
+      )}
     </>
   );
 }
@@ -1440,11 +2110,18 @@ function ProjectDetail() {
   const { id } = useParams(),
     p = useLoad<Project>('/projects/' + id),
     m = useLoad<User[]>('/projects/' + id + '/members'),
+    projectStats = useLoad<ProjectStats[]>('/projects/summary'),
     { user } = useContext(Auth),
     nav = useNavigate(),
     [mode, M] = useState(''),
     [error, E] = useState(''),
+    [taskSaved, setTaskSaved] = useState(false),
     [version, V] = useState(0);
+  useEffect(() => {
+    if (!taskSaved) return;
+    const timer = window.setTimeout(() => setTaskSaved(false), 3200);
+    return () => window.clearTimeout(timer);
+  }, [taskSaved]);
   async function act(path: string, method: string, body?: unknown) {
     E('');
     try {
@@ -1474,7 +2151,20 @@ function ProjectDetail() {
           <Plus size={16} /> New task
         </button>
       </div>
-      <Notice error={error || m.error} />
+      <Notice
+        error={
+          error || m.error || (projectStats.errorStatus === 404 ? '' : projectStats.error)
+        }
+      />
+      {taskSaved && (
+        <div className="success-toast" role="status">
+          <Check size={15} aria-hidden="true" /> Task added to this project.
+        </div>
+      )}
+      <ProjectInsights
+        stats={projectStats.data?.find((entry) => entry.project_id === id)}
+        unavailable={projectStats.errorStatus === 404}
+      />
       {owner && (
         <div className="actions">
           <button className="secondary" onClick={() => M(mode === 'edit' ? '' : 'edit')}>
@@ -1511,7 +2201,9 @@ function ProjectDetail() {
           members={m.data}
           onSave={() => {
             M('');
+            setTaskSaved(true);
             V((v) => v + 1);
+            projectStats.reload();
           }}
         />
       )}
@@ -1562,7 +2254,7 @@ function ProjectDetail() {
         )}
       </section>
       <h2>Tasks</h2>
-      <TaskList id={id} version={version} />
+      <TaskList id={id} version={version} onChange={() => projectStats.reload()} />
     </>
   );
 }

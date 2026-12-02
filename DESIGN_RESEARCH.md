@@ -74,3 +74,11 @@ The authenticated workspace now applies the same interaction principles to every
 - The dashboard orbit, hero texture, and empty-state light drift slowly in CSS. No external assets or copied component implementations were added.
 
 These choices take interaction cues from [React Bits](https://reactbits.dev/get-started/index), [Aceternity UI](https://ui.aceternity.com/components), [StackBits](https://stackbits.dev/), [AnimMaster](https://animmasterlib.dev/), [21st.dev](https://21st.dev/), and the spatial compositions in [Spline Community](https://community.spline.design/). They are original CSS treatments, tuned for the existing TaskForge palette and information density. Existing `prefers-reduced-motion` handling collapses animation and transition durations; there is no scroll-jacking, added runtime, or new asset dependency.
+
+## Workspace interaction expansion — 2026-12-03
+
+- Task cards open an accessible native-dialog side panel with status, priority, due date, description, and a link to the full task page. Status changes use the existing server-authorized `PATCH`; completion feedback only appears after a successful response.
+- Task lists now offer list, Kanban, calendar, and activity views. Calendar dates and timeline events come from the current filtered task page, which is stated in the UI so partial pagination is clear.
+- Project cards show server-derived completion progress and most recent task activity. A single membership-scoped `/projects/summary` endpoint groups counts for all visible projects, avoiding per-card request fan-out. Project details show the same full-project status distribution; task-page analytics state their page scope.
+- A success toast follows task creation; status changes, view changes, month changes, filtered result lists, and command-palette results animate on state updates. The sidebar includes a persistent per-browser reduced-motion preference in addition to OS-level `prefers-reduced-motion` support.
+- The summary endpoint returns only projects visible through membership and is covered for owners, members, and unrelated users in the API workflow test.

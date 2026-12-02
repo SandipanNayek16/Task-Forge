@@ -392,6 +392,9 @@ aside a.active svg {
   background: #ffffff0d;
   box-shadow: none;
 }
+.motion-toggle[aria-pressed='true'] {
+  color: #dfb58f;
+}
 .profile {
   display: flex;
   min-width: 0;
@@ -917,6 +920,60 @@ header.topbar {
   font-size: 12px;
   line-height: 1.55;
 }
+.project-progress {
+  display: grid;
+  gap: 7px;
+  margin-top: 2px;
+}
+.project-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.project-progress-track,
+.analytics-progress,
+.project-status-chart {
+  display: flex;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+.project-progress-track > span {
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8ba17e, #6f9974);
+  transition: width 720ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.project-card-activity {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+  opacity: 0.72;
+  transition:
+    opacity 180ms ease,
+    color 180ms ease;
+}
+.project-card:hover .project-card-activity,
+.project-card:focus-visible .project-card-activity {
+  color: var(--accent-strong);
+  opacity: 1;
+}
+.project-progress-loading {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  animation: skeleton-glint 1.8s ease-in-out infinite;
+}
 .project-open {
   display: inline-flex;
   align-items: center;
@@ -1067,6 +1124,502 @@ header.topbar {
   display: grid;
   gap: 12px;
   margin-top: 16px;
+}
+.task-view-toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.task-view-toggle button {
+  min-width: 33px;
+  min-height: 32px;
+  padding: 6px;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+}
+.task-view-toggle button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 82%);
+}
+.task-results {
+  animation: view-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.task-analytics,
+.project-insights,
+.activity-panel,
+.calendar-panel {
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      ellipse at 100% 0,
+      color-mix(in srgb, var(--accent), transparent 95%),
+      transparent 42%
+    ),
+    var(--surface);
+  box-shadow: 0 8px 24px #24203208;
+  animation: card-arrive 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.task-analytics-heading,
+.calendar-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.task-analytics-heading h2,
+.calendar-toolbar h2 {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+.analytics-scope {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.analytics-progress {
+  height: 9px;
+  margin: 18px 0 12px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0 calc(100% / 3 - 1px),
+      var(--surface) calc(100% / 3 - 1px) calc(100% / 3 + 1px),
+      transparent calc(100% / 3 + 1px) calc(200% / 3 - 1px),
+      var(--surface) calc(200% / 3 - 1px) calc(200% / 3 + 1px),
+      transparent calc(200% / 3 + 1px)
+    ),
+    var(--surface-soft);
+}
+.analytics-progress-complete {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #88a17c, #6c9b7a);
+  transition: width 760ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 20px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.analytics-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.analytics-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a0a49a;
+}
+.analytics-in_progress i,
+.project-status-segment.status-in_progress {
+  background: var(--accent);
+}
+.analytics-completed i,
+.project-status-segment.status-completed {
+  background: #6f9974;
+}
+.analytics-todo i,
+.project-status-segment.status-todo {
+  background: #9ba49a;
+}
+.analytics-legend strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.project-insights {
+  margin: 18px 0 24px;
+}
+.project-status-chart {
+  height: 12px;
+  margin: 18px 0 12px;
+  background: var(--surface-soft);
+}
+.project-status-segment {
+  min-width: 0;
+  transform-origin: left center;
+  animation: chart-grow 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: width 680ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.activity-panel {
+  max-width: 860px;
+}
+.activity-timeline {
+  display: grid;
+  gap: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  min-height: 68px;
+  animation: view-arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.activity-timeline li:not(:last-child)::before {
+  position: absolute;
+  top: 13px;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: var(--border);
+  content: '';
+}
+.activity-marker {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: #9ba49a;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.activity-marker.status-in_progress {
+  background: var(--accent);
+}
+.activity-marker.status-completed {
+  background: #6f9974;
+}
+.activity-timeline li > div {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.activity-event-label,
+.activity-timeline time {
+  color: var(--muted);
+  font-size: 11px;
+}
+.activity-task-link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.activity-task-link:hover:not(:disabled) {
+  transform: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-strong);
+}
+.calendar-panel {
+  overflow: hidden;
+}
+.calendar-note,
+.calendar-undated {
+  color: var(--muted);
+  font-size: 11px;
+}
+.calendar-controls {
+  display: flex;
+  gap: 6px;
+}
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calendar-weekdays {
+  margin-top: 17px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface-soft);
+}
+.calendar-weekdays span {
+  padding: 9px 7px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  text-align: center;
+}
+.calendar-grid {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+}
+.calendar-day {
+  min-width: 0;
+  min-height: 100px;
+  padding: 7px;
+  border-right: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  animation: view-arrive 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.calendar-day:nth-child(7n) {
+  border-right: 0;
+}
+.calendar-day.is-outside {
+  background: color-mix(in srgb, var(--surface), var(--bg) 48%);
+  color: color-mix(in srgb, var(--muted), transparent 34%);
+}
+.calendar-day.is-today .calendar-date {
+  display: inline-grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+}
+.calendar-date {
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-day-tasks {
+  display: grid;
+  gap: 4px;
+  margin-top: 5px;
+}
+.calendar-task {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent), var(--surface) 88%);
+  box-shadow: none;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 550;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-task.status-completed {
+  background: color-mix(in srgb, #6f9974, var(--surface) 86%);
+}
+.calendar-task:hover:not(:disabled) {
+  transform: translateX(2px);
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.calendar-more {
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.calendar-undated {
+  margin: 12px 0 0;
+}
+.task-list-card {
+  align-items: stretch;
+  padding: 0;
+}
+.task-list-link {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 11px;
+  padding: 16px;
+  color: inherit;
+}
+.task-list-link strong {
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 570;
+  overflow-wrap: anywhere;
+}
+.task-list-link > span:last-child {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.quick-view-trigger {
+  align-self: center;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  margin-right: 12px;
+  padding: 6px !important;
+  opacity: 0.45;
+}
+.task-list-card:hover .quick-view-trigger,
+.task-list-card:focus-within .quick-view-trigger {
+  opacity: 1;
+}
+.task-status-completed .task-list-link strong {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted), transparent 50%);
+}
+.task-celebrating {
+  animation: completion-pop 780ms cubic-bezier(0.2, 0.8, 0.2, 1) both !important;
+}
+.task-complete-note,
+.success-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #5c855f;
+  font-size: 12px;
+  font-weight: 600;
+}
+.task-complete-note {
+  padding: 10px 12px;
+  border: 1px solid #d9e5d4;
+  border-radius: 9px;
+  background: #f0f5ed;
+}
+.dark .task-complete-note {
+  border-color: #394638;
+  background: #222a20;
+  color: #b4c7a7;
+}
+.task-complete-note svg {
+  animation: check-pop 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.success-toast {
+  width: max-content;
+  max-width: 100%;
+  margin: 12px 0;
+  padding: 10px 13px;
+  border: 1px solid #d9e5d4;
+  border-radius: 9px;
+  background: #f0f5ed;
+  animation: toast-arrive 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.dark .success-toast {
+  border-color: #394638;
+  background: #222a20;
+  color: #b4c7a7;
+}
+.task-quickview {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: -24px 0 80px #11131824;
+}
+.task-quickview::backdrop {
+  background: #10120f75;
+  backdrop-filter: blur(3px);
+  animation: overlay-arrive 200ms ease-out both;
+}
+.task-quickview[open] {
+  animation: panel-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.task-quickview-content {
+  min-height: 100%;
+  padding: clamp(22px, 4vw, 38px);
+}
+.task-quickview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+.task-quickview-id {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.task-quickview h2 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 30px);
+  overflow-wrap: anywhere;
+}
+.task-quickview-description {
+  margin: 12px 0 24px;
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.task-quickview-fields {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+.task-quickview-fields > div {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 53px;
+  border-bottom: 1px solid var(--border);
+}
+.task-quickview-fields > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.task-quickview-fields strong {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.task-quickview-fields select {
+  width: max-content;
+  max-width: 100%;
+  padding: 7px 10px;
+}
+.task-quickview-footer {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 28px;
+}
+.task-full-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.task-full-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 .board {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1708,6 +2261,77 @@ dd {
     transform: translate3d(5%, 8%, 0) scale(1.04);
   }
 }
+@keyframes view-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes chart-grow {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes completion-pop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in srgb, #6f9974, transparent 70%);
+  }
+  45% {
+    transform: scale(1.018);
+    box-shadow: 0 0 0 7px color-mix(in srgb, #6f9974, transparent 89%);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.45) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes toast-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes panel-arrive {
+  from {
+    opacity: 0.6;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes skeleton-glint {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
 @keyframes core-float {
   0%,
   100% {
@@ -2076,6 +2700,14 @@ dd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+.shell.motion-reduced *,
+.shell.motion-reduced *::before,
+.shell.motion-reduced *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* Public experience */
@@ -3310,6 +3942,19 @@ dd {
   border-radius: 6px;
   cursor: pointer;
   font-size: 12px;
+  animation: view-arrive 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.command-palette [cmdk-item]:nth-child(2) {
+  animation-delay: 35ms;
+}
+.command-palette [cmdk-item]:nth-child(3) {
+  animation-delay: 70ms;
+}
+.command-palette [cmdk-item]:nth-child(4) {
+  animation-delay: 105ms;
+}
+.command-palette [cmdk-item]:nth-child(5) {
+  animation-delay: 140ms;
 }
 .command-palette [cmdk-item][aria-selected='true'] {
   background: var(--hover, #eee);
@@ -3726,7 +4371,7 @@ dd {
 }
 .cards-list .project-card {
   grid-template-columns: 44px minmax(0, 1fr) max-content;
-  grid-template-rows: auto auto;
+  grid-template-rows: auto auto auto auto;
   align-items: center;
   column-gap: 14px;
   row-gap: 4px;
@@ -3734,7 +4379,7 @@ dd {
 }
 .cards-list .project-card-top {
   grid-column: 1;
-  grid-row: 1/3;
+  grid-row: 1/5;
 }
 .cards-list .project-card-icon {
   width: 34px;
@@ -3757,9 +4402,18 @@ dd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cards-list .project-progress {
+  grid-column: 2;
+  grid-row: 3;
+  max-width: 280px;
+}
+.cards-list .project-card-activity {
+  grid-column: 2;
+  grid-row: 4;
+}
 .cards-list .project-open {
   grid-column: 3;
-  grid-row: 1/3;
+  grid-row: 1/5;
 }
 .project-modal {
   width: min(560px, calc(100% - 28px));
@@ -3835,13 +4489,37 @@ dd {
   }
   .cards-list .project-card {
     grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+  }
+  .cards-list .project-card-top {
+    grid-row: 1/6;
   }
   .cards-list .project-open {
     grid-column: 2;
+    grid-row: 5;
+  }
+  .cards-list .project-progress {
+    grid-column: 2;
     grid-row: 3;
+    max-width: none;
+  }
+  .cards-list .project-card-activity {
+    grid-column: 2;
+    grid-row: 4;
   }
   .cards-list .project-card p {
     white-space: normal;
+  }
+  .calendar-day {
+    min-height: 74px;
+    padding: 5px;
+  }
+  .calendar-task {
+    padding: 3px 4px;
+    font-size: 9px;
+  }
+  .task-quickview-fields > div {
+    grid-template-columns: 82px minmax(0, 1fr);
   }
 }
 
