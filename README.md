@@ -95,7 +95,7 @@ npx tsc --noEmit && npm run build
 - **Backend:** [task-forge-0k5w.onrender.com](https://task-forge-0k5w.onrender.com/), with Swagger at `/docs`.
 - **Database:** a dedicated Neon project named `TaskForge Production` in Singapore, database `taskforge`. Its connection URL is stored only in the Render `DATABASE_URL` secret. The unrelated `SanDY_CarDealer` project is not used by TaskForge.
 - **Live backend revision:** `532ffdc`; the Docker entrypoint applied the Alembic migration and the expected tables are present.
-- **Current data:** the new database is empty. The prior project data from Render's ephemeral SQLite instance was not recovered. Register a new account to begin using this database; do not expect the previous account or project to exist here.
+- **Current data:** the earlier project data from Render's ephemeral SQLite instance was not recovered. The designated production verification account remains; its temporary project and task were deleted after testing. Register your own account to start using this database; the prior account and workspace were not recovered.
 - **Plan limits:** this project is on Neon Free (currently 1 GB storage, 100 compute-hours per month, and a six-hour instant restore window). Monitor usage and move to an appropriate paid plan and backup policy before relying on TaskForge for critical production data.
 
 Render's service environment contains `DATABASE_URL`, `JWT_SECRET`, `ENVIRONMENT=production`, and `COOKIE_SECURE=true`. Secret values must remain in the hosting provider and must never be committed. `render.yaml` documents the settings needed when creating a new Render service. On startup, `backend/Dockerfile` runs `alembic upgrade head` and starts Uvicorn.
@@ -110,7 +110,8 @@ The live Render and Vercel-proxied health endpoints return HTTP 200. Both return
 - [x] Strong `JWT_SECRET`, `ENVIRONMENT=production`, and `COOKIE_SECURE=true` configured in Render.
 - [x] `frontend/vercel.json` targets the live Render HTTPS backend.
 - [x] Health checks return HTTP 200 through Render and the Vercel proxy, with no-store response headers.
-- [ ] Exercise registration, login, refresh-token rotation, logout, and SPA deep-link refresh using a designated test account. Existing sessions were invalidated when the production signing secret was rotated.
+- [x] Exercise registration, login, protected profile access, refresh-token rotation and replay rejection, logout, and cookie clearing using a designated verification account. The account record remains because the app does not expose account deletion; temporary project/task data was deleted.
+- [x] Save and display maximum-length project and task content at 375px and 320px viewport widths; neither viewport had horizontal overflow.
 - [ ] Confirm newly created records persist after a Render restart; review Neon Free usage and backup needs before production-critical use.
 - [ ] If an external backup of the earlier workspace is found, validate and restore it separately; the current database contains no old records.
 

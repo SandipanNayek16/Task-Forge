@@ -40,16 +40,29 @@ def _read_settings() -> Settings:
     if environment == "production":
         if not os.getenv("DATABASE_URL"):
             raise RuntimeError("DATABASE_URL must be explicitly set in production")
-        if not raw_database_url.startswith(("postgres://", "postgresql://", "postgresql+psycopg://")):
+        if not raw_database_url.startswith(
+            ("postgres://", "postgresql://", "postgresql+psycopg://")
+        ):
             raise RuntimeError("Production DATABASE_URL must use PostgreSQL")
 
     secret = os.getenv("JWT_SECRET", "local-development-only-change-this-secret")
     if environment == "production":
-        if len(secret) < 32 or len(set(secret)) < 16 or any(char.isspace() for char in secret) or secret.startswith("local-development"):
-            raise RuntimeError("Set a strong explicitly configured JWT_SECRET in production")
+        if (
+            len(secret) < 32
+            or len(set(secret)) < 16
+            or any(char.isspace() for char in secret)
+            or secret.startswith("local-development")
+        ):
+            raise RuntimeError(
+                "Set a strong explicitly configured JWT_SECRET in production"
+            )
 
     cookie_value = os.getenv("COOKIE_SECURE")
-    cookie_secure = _as_bool(cookie_value, "COOKIE_SECURE") if cookie_value is not None else environment == "production"
+    cookie_secure = (
+        _as_bool(cookie_value, "COOKIE_SECURE")
+        if cookie_value is not None
+        else environment == "production"
+    )
     if environment == "production" and not cookie_secure:
         raise RuntimeError("COOKIE_SECURE must be true in production")
 

@@ -37,9 +37,9 @@ The 10-page **Full Stack Engineer Assignment** defines the requested evaluation 
 
 ## Current production state
 
-The hardened backend is live on Render and uses a dedicated TaskForge Neon Postgres project. Its migration was applied and the expected schema was verified. The database currently has zero users, projects, tasks, sessions, and memberships. The earlier project from Render's ephemeral SQLite instance was not recovered, so the previous account cannot sign in against this new database; register a new account to start using it.
+The hardened backend is live on Render and uses a dedicated TaskForge Neon Postgres project. Its migration was applied and the expected schema was verified. The designated verification account remains in the database; its temporary project and task were deleted, and the browser session was revoked. The earlier project from Render's ephemeral SQLite instance was not recovered, so the previous account cannot sign in against this new database; register your own account to start using it.
 
-The Neon project is on the Free plan, with usage limits and a six-hour instant-restore window. Monitor its compute and storage. Move to a suitable paid plan and set a backup policy before treating the service as critical production infrastructure. Live health checks pass through Render and the Vercel proxy. Production login, cookie issuance, token rotation, logout, and maximum-length mobile content remain end-to-end checks to perform with a designated account.
+The Neon project is on the Free plan, with usage limits and a six-hour instant-restore window. Monitor its compute and storage. Move to a suitable paid plan and set a backup policy before treating the service as critical production infrastructure. Live health checks pass through Render and the Vercel proxy. Production registration, login, protected profile access, secure cookie issuance, refresh rotation/replay rejection, logout, and maximum-length content at 375px and 320px were verified on 2026-12-02. The test account record remains because the application has no account-deletion flow; its project and task test data were removed.
 
 ## Review preparation
 
