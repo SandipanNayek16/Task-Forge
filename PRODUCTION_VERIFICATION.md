@@ -16,11 +16,11 @@
 | Production-data isolation | Pass | Local tests use isolated in-memory SQLite. CI PostgreSQL tests use its disposable PostgreSQL service, not Neon. |
 | Frontend root | Pass | Vercel returned HTTP 200 |
 | Backend health through Vercel | Pass | HTTP 200 with `Cache-Control: no-store` and `Pragma: no-cache` after adding explicit Vercel response-header rules for `/api/*` |
-| Current authenticated workspace data | Empty | After the Render instance was replaced, the signed-in dashboard returned 0 projects and 0 tasks. The local `backend/local.db` also has 0 users, projects, tasks, sessions, and memberships. No backup or export containing the earlier project was found in this workspace. |
-| Render backend deployment | Blocked | The last successful Render revision is `2fda9ea`. Deploy `83670d3` failed because `ENVIRONMENT` was unset. After setting `ENVIRONMENT=production` and `COOKIE_SECURE=true`, a deploy failed because `DATABASE_URL` is unset. Neither failure reached Alembic, and no database was modified. |
-| Neon database match | Not found | The connected Neon account has one project, `SanDY_CarDealer`; its 28 tables across `aether` and `public` contain no TaskForge table names or Alembic marker. Only project/schema metadata was inspected; no application rows were read or changed. Do not use this project as TaskForge's `DATABASE_URL`. |
-| Direct Render health | Pass | Direct `GET /api/v1/health` returned HTTP 200 during this check. The separate deployment record still shows the older backend revision live. |
-| Production refresh cookie | Not verified | The current live backend is still the older `2fda9ea` revision. A no-cookie refresh request returns HTTP 401; it cannot verify cookie issuance or rotation. Use a designated test account after deploying the hardened backend. |
+| Current production database | Pass, empty | A new TaskForge-specific Neon Postgres project is connected to Render. Alembic created the expected tables; read-only counts show 0 users, projects, tasks, sessions, and memberships. The earlier workspace records remain unrecovered. |
+| Render backend deployment | Pass | Commit `532ffdc` is live. The first attempt stopped because `JWT_SECRET` was not configured; after setting a new strong secret and the dedicated `DATABASE_URL`, the deployment succeeded and Alembic migrated the new database. Existing auth sessions were invalidated by the secret change. |
+| Neon database | Created | A new project named `TaskForge Production` and database `taskforge` were created in the existing Free Neon organization, in Singapore. It is separate from `SanDY_CarDealer`. The Free plan has usage limits; see operational notes below. |
+| Direct Render health | Pass | Direct `GET /api/v1/health` returned HTTP 200 with `Cache-Control: no-store` after the hardened backend deployed. |
+| Production refresh cookie | Not verified | The hardened backend is live. A no-cookie refresh request returns HTTP 401, which does not verify cookie issuance or rotation. A user login flow was not exercised. |
 | Docker Compose health | Pass | `db`, `backend`, and `frontend` all reported healthy. |
 | GitHub Actions | Pass | Run [46850783243](https://github.com/SandipanNayek16/Task-Forge/actions/runs/46850783243) completed successfully for `2c8d561`, including the API no-store configuration check. |
 | Vercel deployment record | Not verified | The Vercel connector requires reauthentication. Public checks confirm the frontend and new API cache headers are live. |
@@ -35,8 +35,8 @@
 - Project locking precedes task locking and task lookup is repeated after lock acquisition. SQLite foreign-key checks are active. No schema change was required, so no new migration was added.
 - Automated tests never connect to the production Neon URL. The CI PostgreSQL URL points only to the job's temporary service.
 - The earlier report listed temporary audit users in Neon. They were intentionally left untouched; no production user or data was deleted during this work.
-- The authenticated production workspace currently returns zero projects and zero tasks. Render logs show the former instance shut down, a new instance started, and the later authenticated project list returned empty. The local `backend/local.db` is also empty. No export, local database copy, Render Postgres instance, or matching TaskForge Neon database is available in the checked sources. The earlier project data is therefore not recoverable from the sources checked so far. Do not point production at another database as if it contained the missing records; restore only from a separately verified user-owned backup or provider snapshot.
-- The connected Neon account contains a project for a different app, not TaskForge. No Neon rows were read or changed. Render's Free filesystem is ephemeral; local SQLite files are lost when a Free service spins down, restarts, or redeploys. Shell access is unavailable on the Free plan, so the SQLite file cannot be retrieved through Render's shell.
+- Render now uses a dedicated TaskForge Neon Postgres database; Alembic created the expected schema and read-only row counts are zero. The prior Render instance was replaced before the earlier project could be exported. The checked local SQLite file and project ZIP contain no records, and the old Neon project belongs to another app. The earlier project data remains unrecovered; restore it only from a separately verified user-owned backup or provider snapshot.
+- The existing Neon project for another app was not changed. TaskForge has its own new Neon Free project in Singapore. The current Neon Free plan includes 1 GB database storage, 100 compute-hours per project per month, and a 6-hour instant restore window; it can suspend compute when the allowance is exhausted. Monitor usage and upgrade if this becomes a production-critical workload. Render's Free filesystem is ephemeral; local SQLite files are lost when a Free service spins down, restarts, or redeploys.
 
 ## Dependency audit
 
@@ -44,10 +44,10 @@
 
 ## Post-deployment checks
 
-After the Render environment is corrected and the production deployment is confirmed, verify:
+Remaining post-deployment checks:
 
 1. The Vercel proxy health response includes `Cache-Control: no-store`.
-2. Locate a separately held backup or provider snapshot of the earlier workspace before attempting recovery. The current authenticated workspace and checked local SQLite file are empty. For future persistence, provision an approved PostgreSQL database, verify it belongs to TaskForge, then set `DATABASE_URL`; the connected Neon project is for another app. The Docker startup runs `alembic upgrade head`.
+2. If a separately held backup or provider snapshot of the earlier workspace is found, verify it before restoring into a separate branch or database. The new TaskForge database is empty. The Docker startup runs `alembic upgrade head`.
 3. A designated test account's login response sets `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
 4. Refresh rotates the cookie, rejects the prior token, and logout removes the session.
-5. Existing production records remain intact. Do not run destructive migration or cleanup commands against Neon.
+5. Confirm new records persist after a Render restart and review Neon Free usage before relying on the service long term. Do not run destructive migration or cleanup commands against Neon.
