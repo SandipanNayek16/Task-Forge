@@ -13,8 +13,8 @@ A lightweight project management workspace for the ARTH Full Stack Engineer assi
 ### Local Development (Docker Compose)
 Browser → Nginx (`localhost:3000`, React SPA + same-origin `/api/` proxy) → FastAPI (`backend:8000`) → PBAC / Services → SQLAlchemy → PostgreSQL 16 (`db:5432`).
 
-### Production (Vercel + Render + Neon)
-Browser → Vercel (`https://<your-app>.vercel.app`, React SPA + `/api/:path*` rewrite proxy) → Render Docker Web Service (`https://<your-api>.onrender.com`, FastAPI + Uvicorn) → Neon PostgreSQL (`sslmode=require`).
+### Production (Vercel + Render + PostgreSQL)
+Browser → Vercel (`https://<your-app>.vercel.app`, React SPA + `/api/:path*` rewrite proxy) → Render Docker Web Service (`https://<your-api>.onrender.com`, FastAPI + Uvicorn) → PostgreSQL.
 
 Because Vercel rewrites `/api/:path*` to Render, the browser communicates exclusively with the Vercel origin. This preserves same-origin `HttpOnly; Secure; SameSite=Strict` refresh cookies without cross-origin CORS issues.
 
@@ -84,10 +84,10 @@ npx tsc --noEmit && npm run build
 
 ## Production Deployment
 
-### 1. Database (Neon PostgreSQL)
-1. Create a project in [Neon](https://neon.tech).
-2. Copy the connection string from the Neon dashboard (e.g. `postgresql://USER:PASSWORD@ep-xxx.region.aws.neon.tech/neondb?sslmode=require`).
-3. `backend/app/db.py` automatically normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` for SQLAlchemy + psycopg v3, and enables `pool_pre_ping` + `pool_recycle=300` for serverless connection stability.
+### 1. Database (existing PostgreSQL)
+1. Identify the database that currently contains the production workspace before changing the backend configuration. Preserve or export its records before deploying any database change.
+2. Do not use a newly created database or an unrelated Neon project as `DATABASE_URL`. The connected Neon account was checked during this audit and its only project belongs to a different application; TaskForge's current backing database and persistence remain unconfirmed.
+3. Once the correct existing PostgreSQL database is confirmed, configure its connection string as a secret in Render (for Neon, use `sslmode=require`). `backend/app/db.py` normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` for SQLAlchemy + psycopg v3, and enables `pool_pre_ping` + `pool_recycle=300` for connection stability.
 
 ### 2. Backend (Render using Docker)
 1. Push this repository (`SandipanNayek16/Task-Forge`) to GitHub.
@@ -120,7 +120,7 @@ npx tsc --noEmit && npm run build
 
 ## Production Deployment Checklist
 
-- [ ] `DATABASE_URL` set in Render to Neon PostgreSQL with `?sslmode=require` (never committed to Git).
+- [ ] Existing production database identified, its records preserved, and `DATABASE_URL` set in Render to that database (never committed to Git). Do not use the unrelated connected Neon project.
 - [ ] `JWT_SECRET` in Render is a strong random string of at least 32 characters (`ENVIRONMENT=production` enforces this on startup).
 - [ ] `COOKIE_SECURE=true` is set in Render so the `refresh_token` cookie is `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`.
 - [ ] `frontend/vercel.json` points `/api/:path*` to the exact live Render HTTPS backend URL.
