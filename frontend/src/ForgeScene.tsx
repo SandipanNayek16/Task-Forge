@@ -77,42 +77,35 @@ function ForgeCore({ active }: { active: boolean }) {
       <group ref={sculpture} rotation={[0.16, 0, -0.12]}>
         <mesh ref={ring} rotation={[0.34, 0.5, -0.14]}>
           <torusGeometry args={[1.55, 0.008, 8, 180]} />
-          <meshBasicMaterial color="#8299ff" transparent opacity={0.66} />
+          <meshBasicMaterial color="#a99dff" transparent opacity={0.72} />
         </mesh>
         <mesh rotation={[Math.PI / 2.5, 0.5, 0.2]}>
           <torusGeometry args={[1.2, 0.008, 8, 160]} />
-          <meshBasicMaterial color="#ed6cd0" transparent opacity={0.62} />
+          <meshBasicMaterial color="#ed76d4" transparent opacity={0.68} />
         </mesh>
         <mesh rotation={[0.32, 0.78, 0.18]}>
           <torusGeometry args={[0.97, 0.006, 8, 144]} />
-          <meshBasicMaterial color="#a897ff" transparent opacity={0.5} />
+          <meshBasicMaterial color="#c1adff" transparent opacity={0.56} />
         </mesh>
         <mesh>
           <icosahedronGeometry args={[0.82, 1]} />
-          <meshStandardMaterial
-            color="#8f82e8"
-            roughness={0.3}
-            metalness={0.48}
-            emissive="#21134f"
-            emissiveIntensity={0.3}
-            transparent
-            opacity={0.78}
-            wireframe
-          />
+          <meshBasicMaterial color="#d0bcff" transparent opacity={0.3} wireframe />
         </mesh>
         <mesh scale={0.56} rotation={[0.16, 0.22, 0.1]}>
-          <dodecahedronGeometry args={[0.82, 0]} />
-          <meshStandardMaterial
-            color="#d5caff"
-            roughness={0.2}
-            metalness={0.66}
-            emissive="#3b1e67"
-            emissiveIntensity={0.48}
+          <icosahedronGeometry args={[0.82, 2]} />
+          <meshPhysicalMaterial
+            color="#d7c9ff"
+            roughness={0.16}
+            metalness={0.46}
+            clearcoat={1}
+            clearcoatRoughness={0.12}
+            emissive="#7b35ba"
+            emissiveIntensity={0.38}
           />
         </mesh>
         <mesh scale={0.94} rotation={[0.1, 0.4, 0.28]}>
           <octahedronGeometry args={[0.82, 0]} />
-          <meshBasicMaterial color="#e6dcff" transparent opacity={0.2} wireframe />
+          <meshBasicMaterial color="#f2d8ff" transparent opacity={0.24} wireframe />
         </mesh>
       </group>
       <group ref={fragments}>
@@ -129,14 +122,14 @@ function ForgeCore({ active }: { active: boolean }) {
           </group>
         ))}
       </group>
-      <pointLight color="#ee6bd0" intensity={4.6} distance={5.5} position={[1, 1.4, 2]} />
+      <pointLight color="#ee76d4" intensity={4.8} distance={5.5} position={[1, 1.4, 2]} />
       <pointLight
-        color="#718cff"
+        color="#8299ff"
         intensity={2.8}
         distance={4.5}
         position={[-1.8, -0.8, -1.5]}
       />
-      <pointLight color="#a54ba7" intensity={2.2} distance={5} position={[0, -1.6, 1]} />
+      <pointLight color="#a65de0" intensity={2.4} distance={5} position={[0, -1.6, 1]} />
       <ambientLight intensity={0.9} />
     </group>
   );
