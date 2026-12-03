@@ -6341,21 +6341,14 @@ body > #root > .not-found .not-found-secondary {
   cursor: grab;
 }
 
-/* Aceternity Sparkles layer in the final call-to-action. */
-.landing-final-sparkles {
+/* Aceternity Sparkles layer shared by the complete landing page. */
+.landing-atmosphere-sparkles {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.72;
-  -webkit-mask-image: radial-gradient(
-    ellipse at 50% 46%,
-    #000 8%,
-    #000 44%,
-    transparent 82%
-  );
-  mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, #000 44%, transparent 82%);
+  opacity: 0.56;
 }
 
 .landing-final-sparkles-core,
@@ -6434,8 +6427,8 @@ body > #root > .not-found .not-found-secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-final-sparkles {
-    opacity: 0.42;
+  .landing-atmosphere-sparkles {
+    opacity: 0.28;
   }
 }
 
@@ -7043,63 +7036,122 @@ aside a.active {
   }
 }
 
-/* One continuous atmosphere carries the middle chapters into one another. */
-.landing-middle {
+/* One continuous atmosphere now covers the full landing page. */
+.landing {
   position: relative;
   isolation: isolate;
-  overflow: clip;
   background:
-    radial-gradient(ellipse at 14% 12%, #c7baff66, transparent 28%),
-    radial-gradient(ellipse at 86% 37%, #e6c8f55c, transparent 30%),
-    radial-gradient(ellipse at 20% 68%, #c2d5ff5e, transparent 31%),
-    radial-gradient(ellipse at 82% 90%, #dbc8ff66, transparent 33%),
-    linear-gradient(
-      180deg,
-      #f1effa 0%,
-      #f8f7fc 28%,
-      #f0effa 52%,
-      #f6f5fc 76%,
-      #eeedf8 100%
-    );
-  background-size: 100% 100%;
+    radial-gradient(ellipse at 51% 20%, #4b286135, transparent 48%),
+    radial-gradient(ellipse at 89% 4%, #34287a30, transparent 32%),
+    linear-gradient(180deg, #090812 0%, #0b0a17 48%, #080811 100%);
 }
 
-.landing-dark .landing-middle {
+.landing:not(.landing-dark) {
+  --land-bg: #f6f4fc;
+  --land-surface: #fbfaff;
+  --land-ink: #1b1930;
+  --land-copy: #59566d;
+  --land-line: #dcd8eb;
+  --land-accent: #6953c5;
   background:
-    radial-gradient(ellipse at 14% 12%, #32286c88, transparent 30%),
-    radial-gradient(ellipse at 86% 37%, #61215d66, transparent 32%),
-    radial-gradient(ellipse at 20% 68%, #213d806b, transparent 32%),
-    radial-gradient(ellipse at 82% 90%, #42286870, transparent 34%),
-    linear-gradient(
-      180deg,
-      #0d0f20 0%,
-      #090b17 28%,
-      #121126 52%,
-      #101827 76%,
-      #0b0d1b 100%
-    );
+    radial-gradient(ellipse at 50% 20%, #d6c9f454, transparent 49%),
+    radial-gradient(ellipse at 89% 4%, #cfc5f252, transparent 34%),
+    linear-gradient(180deg, #f7f5fd 0%, #f3f1fa 48%, #f8f7fc 100%);
 }
 
-.landing-shards-layer {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  margin-bottom: -100vh;
-  margin-bottom: -100svh;
+.landing-atmosphere {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
   pointer-events: none;
 }
 
-.landing-shards {
+.landing-atmosphere-shards {
   position: absolute;
+  z-index: 0;
   inset: 0;
-  opacity: 0.64;
+  opacity: 0.16;
 }
 
-.landing-dark .landing-shards {
-  opacity: 0.72;
+.landing:not(.landing-dark) .landing-atmosphere-shards {
+  opacity: 0.09;
+}
+
+.landing-atmosphere-sparkles {
+  opacity: 0.52;
+}
+
+.landing:not(.landing-dark) .landing-atmosphere-sparkles {
+  opacity: 0.34;
+}
+
+.landing
+  > :is(.landing-nav, .landing-hero, .landing-middle, .landing-final, .landing-footer) {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-nav {
+  z-index: 20 !important;
+}
+
+.landing
+  :is(
+    .landing-hero,
+    .product-showcase,
+    .features-section,
+    .workflow-section,
+    .security-section,
+    .landing-final,
+    .landing-footer
+  ) {
+  background: transparent !important;
+}
+
+.landing:not(.landing-dark)
+  :is(
+    .landing-hero,
+    .product-showcase,
+    .features-section,
+    .workflow-section,
+    .security-section,
+    .landing-final,
+    .landing-footer
+  ) {
+  background: transparent !important;
+}
+
+.landing-middle {
+  overflow: visible;
+  background: transparent !important;
+}
+
+.landing-final {
+  color: var(--land-ink) !important;
+}
+
+.landing-final .landing-eyebrow {
+  color: var(--land-accent) !important;
+}
+
+.landing-final > p:not(.landing-eyebrow) {
+  color: var(--land-copy) !important;
+}
+
+.final-signin {
+  color: var(--land-copy) !important;
+}
+
+.landing:not(.landing-dark) .final-signin {
+  color: var(--land-copy) !important;
+}
+
+/* Keep a soft chapter glow over the shared field in the middle sections. */
+.landing-middle {
+  position: relative;
+  isolation: isolate;
 }
 
 .landing :is(.product-showcase, .features-section, .workflow-section, .security-section) {
