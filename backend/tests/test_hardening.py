@@ -197,6 +197,16 @@ def test_partial_project_patch_and_member_assignment_constraints():
             ).status_code
             == 201
         )
+        duplicate_member = owner.post(
+            path + "/members", json={"email": "patch-member@example.com"}
+        )
+        assert duplicate_member.status_code == 409
+        assert "already a project member" in duplicate_member.json()["error"]["message"]
+        missing_member = owner.post(
+            path + "/members", json={"email": "missing-member@example.com"}
+        )
+        assert missing_member.status_code == 404
+        assert "No TaskForge account" in missing_member.json()["error"]["message"]
         task = owner.post(
             path + "/tasks",
             json={

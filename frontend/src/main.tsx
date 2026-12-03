@@ -2278,6 +2278,8 @@ function ProjectDetail() {
     nav = useNavigate(),
     [mode, M] = useState(''),
     [error, E] = useState(''),
+    [memberAdded, setMemberAdded] = useState(false),
+    [memberBusy, setMemberBusy] = useState(false),
     [taskSaved, setTaskSaved] = useState(false),
     [version, V] = useState(0);
   useEffect(() => {
@@ -2398,22 +2400,46 @@ function ProjectDetail() {
         {owner && (
           <form
             className="inline"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              act(`/projects/${id}/members`, 'POST', { email: f.get('email') });
+              const form = e.currentTarget;
+              const f = new FormData(form);
+              E('');
+              setMemberAdded(false);
+              setMemberBusy(true);
+              try {
+                await api(`/projects/${id}/members`, 'POST', {
+                  email: String(f.get('email')).trim(),
+                });
+                form.reset();
+                m.reload();
+                setMemberAdded(true);
+              } catch (e) {
+                E((e as Error).message);
+              } finally {
+                setMemberBusy(false);
+              }
             }}
           >
             <input
               aria-label="Registered member email"
               name="email"
               type="email"
-              placeholder="Registered member email"
+              placeholder="Add someone by email"
+              autoComplete="email"
               required
               maxLength={254}
             />
-            <button>Add member</button>
+            <button disabled={memberBusy}>{memberBusy ? 'Adding…' : 'Add member'}</button>
           </form>
+        )}
+        {owner && (
+          <small className="muted">They need an existing TaskForge account.</small>
+        )}
+        {memberAdded && (
+          <div className="success-toast" role="status">
+            <Check size={15} aria-hidden="true" /> Member added to this project.
+          </div>
         )}
       </section>
       <h2>Tasks</h2>
