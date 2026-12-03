@@ -6119,8 +6119,7 @@ body > #root > .not-found .not-found-secondary {
   --land-line: #d8d4e8;
   --land-accent: #5f4acb;
   background:
-    radial-gradient(ellipse at 88% 4%, #e5dcff66, transparent 28%),
-    var(--land-bg);
+    radial-gradient(ellipse at 88% 4%, #e5dcff66, transparent 28%), var(--land-bg);
   color-scheme: light;
 }
 .landing:not(.landing-dark) .landing-brand > span {
@@ -6155,11 +6154,15 @@ body > #root > .not-found .not-found-secondary {
 }
 .landing:not(.landing-dark) .landing-cta {
   background: linear-gradient(110deg, #6651d0, #805acb 58%, #626fd0);
-  box-shadow: 0 8px 26px #6250bb2b, inset 0 1px #ffffff70;
+  box-shadow:
+    0 8px 26px #6250bb2b,
+    inset 0 1px #ffffff70;
   color: #fff !important;
 }
 .landing:not(.landing-dark) .landing-cta:hover {
-  box-shadow: 0 12px 30px #6250bb40, inset 0 1px #ffffff90;
+  box-shadow:
+    0 12px 30px #6250bb40,
+    inset 0 1px #ffffff90;
 }
 .landing:not(.landing-dark) .hero-secondary {
   border-color: #bcb5d2;
@@ -6191,7 +6194,9 @@ body > #root > .not-found .not-found-secondary {
 .landing:not(.landing-dark) .showcase-window {
   border-color: #d9d3eb;
   background: linear-gradient(145deg, #fff, #f5f3fb 70%);
-  box-shadow: 0 30px 90px #33285016, 0 0 50px #7d5bff0b;
+  box-shadow:
+    0 30px 90px #33285016,
+    0 0 50px #7d5bff0b;
 }
 .landing:not(.landing-dark) .showcase-sidebar {
   background: #f5f3fb;
@@ -6224,16 +6229,18 @@ body > #root > .not-found .not-found-secondary {
   background:
     radial-gradient(ellipse at 90% 7%, #9b59ff0b, transparent 48%),
     linear-gradient(145deg, #fff, #f5f3fb 80%);
-  box-shadow: 0 10px 35px #30254c0a, inset 0 1px #ffffff;
+  box-shadow:
+    0 10px 35px #30254c0a,
+    inset 0 1px #ffffff;
 }
 .landing:not(.landing-dark) .feature-card:hover {
   border-color: #aaa0df;
-  box-shadow: 0 18px 45px #382b6418, 0 0 25px #855bff0c;
+  box-shadow:
+    0 18px 45px #382b6418,
+    0 0 25px #855bff0c;
 }
 .landing:not(.landing-dark) .workflow-section {
-  background:
-    radial-gradient(ellipse at 100% 45%, #e4ddf855, transparent 40%),
-    #eeecf6;
+  background: radial-gradient(ellipse at 100% 45%, #e4ddf855, transparent 40%), #eeecf6;
 }
 .landing:not(.landing-dark) .workflow-progress-track {
   background: #d8d3e8;
@@ -6256,7 +6263,9 @@ body > #root > .not-found .not-found-secondary {
 .landing:not(.landing-dark) .policy-visual {
   border-color: #d3cde5;
   background: #fff;
-  box-shadow: 0 25px 75px #34295712, inset 0 1px #fff;
+  box-shadow:
+    0 25px 75px #34295712,
+    inset 0 1px #fff;
 }
 .landing:not(.landing-dark) .policy-person > i {
   background: #e8e4f3;
@@ -6286,7 +6295,9 @@ body > #root > .not-found .not-found-secondary {
 }
 .landing:not(.landing-dark) .landing-final .landing-cta {
   background: linear-gradient(110deg, #f6f1ff, #ded8ff);
-  box-shadow: 0 8px 26px #0c092a44, inset 0 1px #fff;
+  box-shadow:
+    0 8px 26px #0c092a44,
+    inset 0 1px #fff;
   color: #282047 !important;
 }
 .landing:not(.landing-dark) .final-signin {
@@ -6294,7 +6305,9 @@ body > #root > .not-found .not-found-secondary {
 }
 .landing:not(.landing-dark) .final-orbit {
   border-color: #d4c6ff30;
-  box-shadow: 0 0 75px #b499ff16, inset 0 0 60px #ac77ff16;
+  box-shadow:
+    0 0 75px #b499ff16,
+    inset 0 0 60px #ac77ff16;
 }
 .landing:not(.landing-dark) .landing-footer {
   border-color: #d8d4e8;
