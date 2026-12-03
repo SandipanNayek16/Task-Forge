@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import ParticleText from './components/ParticleText.jsx';
+import TechText from './components/TechText.jsx';
 const ForgeScene = lazy(() => import('./ForgeScene'));
 
 function MagneticLink({
@@ -377,7 +378,26 @@ export default function LandingPage() {
               </span>
               <span className="hero-title-mask">
                 <span className="hero-title-line">
-                  into <em>clarity.</em>
+                  into{' '}
+                  <span className="hero-tech-text" aria-hidden="true">
+                    <TechText
+                      text="clarity."
+                      fontWeight={600}
+                      fontSize={150}
+                      reveal="letter"
+                      dashLength={4}
+                      dashGap={2}
+                      specks={15}
+                      intro="none"
+                      introDuration={2}
+                      clickKick
+                      guides={false}
+                      style={{ width: '100%', height: '100%' }}
+                      letterSpacing={-0.075}
+                      color="currentColor"
+                      accentColor="currentColor"
+                    />
+                  </span>
                 </span>
               </span>
             </motion.h1>
