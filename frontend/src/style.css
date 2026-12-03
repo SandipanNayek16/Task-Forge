@@ -6340,6 +6340,100 @@ body > #root > .not-found .not-found-secondary {
 .forge-canvas {
   cursor: grab;
 }
+
+/* Aceternity Sparkles layer in the final call-to-action. */
+.landing-final-sparkles {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.72;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, #000 44%, transparent 82%);
+  mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, #000 44%, transparent 82%);
+}
+
+.landing-final-sparkles-core,
+.sparkles-core-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.sparkles-core {
+  position: relative;
+}
+
+.landing-final-sparkles-core canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sparkles-preview {
+  min-height: 40rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b0b14;
+  color: #fff;
+}
+
+.sparkles-preview h1 {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 750;
+  letter-spacing: -0.07em;
+}
+
+.sparkles-preview-field {
+  position: relative;
+  width: min(40rem, 100%);
+  height: 10rem;
+}
+
+.sparkles-preview-core {
+  position: absolute;
+  inset: 0;
+}
+
+.sparkles-preview-line {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 12.5%;
+  width: 75%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a78bfa, transparent);
+}
+
+.sparkles-preview-line-soft {
+  height: 4px;
+  filter: blur(6px);
+}
+
+.sparkles-preview-line-bright {
+  background: linear-gradient(90deg, transparent, #67e8f9, transparent);
+  opacity: 0.8;
+}
+
+.sparkles-preview-mask {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 350px 200px at top, transparent 20%, #0b0b14 100%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-final-sparkles {
+    opacity: 0.42;
+  }
+}
+
 .forge-canvas:active {
   cursor: grabbing;
 }

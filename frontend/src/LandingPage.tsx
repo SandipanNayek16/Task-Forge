@@ -35,6 +35,53 @@ import ParticleText from './components/ParticleText.jsx';
 import TechText from './components/TechText.jsx';
 import AnimatedContent from './components/AnimatedContent.jsx';
 const ForgeScene = lazy(() => import('./ForgeScene'));
+const LazySparklesCore = lazy(() =>
+  import('./components/ui/sparkles').then((module) => ({ default: module.SparklesCore })),
+);
+
+function LandingFinalSparkles() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') {
+      setIsNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '240px' },
+    );
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="landing-final-sparkles" aria-hidden="true">
+      {isNearViewport && (
+        <Suspense fallback={null}>
+          <LazySparklesCore
+            background="transparent"
+            minSize={0.4}
+            maxSize={1}
+            speed={2}
+            particleDensity={220}
+            particleColor="#d8cbff"
+            className="landing-final-sparkles-core"
+          />
+        </Suspense>
+      )}
+    </div>
+  );
+}
 
 function MagneticLink({
   to,
@@ -731,6 +778,7 @@ export default function LandingPage() {
 
         <section className="landing-final">
           <div className="final-orbit" aria-hidden="true" />
+          <LandingFinalSparkles />
           <p className="landing-eyebrow">MAKE THE NEXT MOVE COUNT</p>
           <div className="landing-final-heading" role="heading" aria-level={2}>
             <ParticleText
