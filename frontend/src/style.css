@@ -7042,3 +7042,152 @@ aside a.active {
     display: none;
   }
 }
+
+/* Rich ambient depth for the landing page's middle chapters. */
+.landing :is(.product-showcase, .features-section, .workflow-section, .security-section) {
+  position: relative;
+  isolation: isolate;
+}
+
+.landing
+  :is(.product-showcase, .features-section, .workflow-section, .security-section)
+  > * {
+  position: relative;
+  z-index: 1;
+}
+
+.landing
+  :is(
+    .product-showcase,
+    .features-section,
+    .workflow-section,
+    .security-section
+  )::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  background:
+    repeating-radial-gradient(
+      ellipse at 82% 26%,
+      transparent 0 78px,
+      #9b83ff18 79px 80px,
+      transparent 81px 156px
+    ),
+    radial-gradient(ellipse at 18% 20%, #8a72ff36, transparent 38%),
+    radial-gradient(ellipse at 82% 80%, #e46ed028, transparent 36%),
+    radial-gradient(ellipse at 50% 84%, #699bff19, transparent 40%);
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: landing-ambient-drift 26s ease-in-out infinite alternate;
+}
+
+.landing
+  :is(.product-showcase, .features-section, .workflow-section, .security-section)::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+  opacity: 0.3;
+  background-image:
+    linear-gradient(to right, #8d7be51a 1px, transparent 1px),
+    linear-gradient(to bottom, #8d7be51a 1px, transparent 1px),
+    radial-gradient(circle at 1px 1px, #8270cf26 1px, transparent 1.4px);
+  background-size: 74px 74px;
+  mask-image: radial-gradient(ellipse at 70% 42%, #000 4%, transparent 75%);
+  animation: landing-grid-drift 42s linear infinite;
+}
+
+.landing:not(.landing-dark) .product-showcase {
+  background:
+    radial-gradient(ellipse at 50% 0%, #e3d9ff75, transparent 55%),
+    linear-gradient(180deg, #f1effa, #f8f7fc 82%);
+}
+
+.landing:not(.landing-dark) .features-section {
+  background:
+    radial-gradient(ellipse at 4% 48%, #d6dcff66, transparent 35%),
+    radial-gradient(ellipse at 96% 60%, #f1dafa73, transparent 38%), #f8f7fc;
+}
+
+.landing:not(.landing-dark) .workflow-section {
+  background:
+    radial-gradient(ellipse at 15% 10%, #d6ccffb3, transparent 48%),
+    radial-gradient(ellipse at 91% 90%, #c9d9ff99, transparent 45%),
+    linear-gradient(130deg, #eeebf8, #f4f1fb 54%, #e9edf8);
+}
+
+.landing:not(.landing-dark) .security-section {
+  background:
+    radial-gradient(ellipse at 8% 65%, #e0d9ff80, transparent 36%),
+    radial-gradient(ellipse at 94% 30%, #d3defe80, transparent 34%);
+}
+
+.landing-dark .product-showcase {
+  background:
+    radial-gradient(ellipse at 53% 0%, #322b6840, transparent 58%),
+    linear-gradient(180deg, #0d0f20, #090b17 82%);
+}
+
+.landing-dark .features-section {
+  background:
+    radial-gradient(ellipse at 5% 46%, #5142a32c, transparent 35%),
+    radial-gradient(ellipse at 96% 60%, #8c28632b, transparent 38%), #090b17;
+}
+
+.landing-dark .workflow-section {
+  background:
+    radial-gradient(ellipse at 12% 5%, #56429d55, transparent 48%),
+    radial-gradient(ellipse at 92% 92%, #253d8652, transparent 44%),
+    linear-gradient(130deg, #141329, #111426 55%, #101827);
+}
+
+.landing-dark .security-section {
+  background:
+    radial-gradient(ellipse at 8% 65%, #402b7b35, transparent 36%),
+    radial-gradient(ellipse at 94% 30%, #284a8133, transparent 34%);
+}
+
+@keyframes landing-ambient-drift {
+  from {
+    transform: translate3d(-1.2%, -0.6%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.2%, 0.8%, 0) scale(1.045);
+  }
+}
+
+@keyframes landing-grid-drift {
+  from {
+    background-position:
+      0 0,
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      74px 37px,
+      37px 37px,
+      37px 74px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing
+    :is(
+      .product-showcase,
+      .features-section,
+      .workflow-section,
+      .security-section
+    )::before,
+  .landing
+    :is(
+      .product-showcase,
+      .features-section,
+      .workflow-section,
+      .security-section
+    )::after {
+    animation: none;
+  }
+}
