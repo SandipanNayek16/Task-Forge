@@ -430,6 +430,12 @@ def remove_member(id: str, user_id: str, user=Depends(current), s=Depends(db)):
 def create_task(id: str, body: TaskInput, user=Depends(current), s=Depends(db)):
     item = project(s, user, validate_id(id), True)
     authorize(s, user, "task.create", item)
+    if body.parent_task_id:
+        parent, parent_project = task(s, user, body.parent_task_id, True)
+        if parent_project.id != item.id:
+            raise HTTPException(422, "A subtask must belong to its parent task's project")
+        if parent.parent_task_id is not None:
+            raise HTTPException(422, "Subtasks cannot contain nested subtasks")
     check_assignee(s, item, body.assignee_id)
     created = Task(**body.model_dump(), project_id=item.id, created_by=user.id)
     s.add(created)
@@ -462,6 +468,23 @@ def tasks(
 @r.get("/tasks/{id}")
 def get_task(id: str, user=Depends(current), s=Depends(db)):
     return ok(serialize(task(s, user, validate_id(id))[0]))
+
+
+@r.get("/tasks/{id}/subtasks")
+def subtasks(id: str, user=Depends(current), s=Depends(db)):
+    parent, _ = task(s, user, validate_id(id))
+    if parent.parent_task_id is not None:
+        return ok([])
+    return ok(
+        [
+            serialize(item)
+            for item in s.scalars(
+                select(Task)
+                .where(Task.parent_task_id == parent.id)
+                .order_by(Task.created_at, Task.id)
+            )
+        ]
+    )
 
 
 @r.patch("/tasks/{id}")

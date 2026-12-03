@@ -268,3 +268,81 @@ def test_expired_refresh_session_is_removed():
     finally:
         main.app.dependency_overrides.clear()
         engine.dispose()
+
+
+def test_subtasks_stay_shallow_and_within_the_parent_project():
+    from fastapi.testclient import TestClient
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+    from app.db import Base, db
+
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(engine, expire_on_commit=False)
+
+    def override():
+        with Session() as session:
+            yield session
+
+    main.app.dependency_overrides[db] = override
+    try:
+        client = TestClient(main.app)
+        credentials = {"email": "subtasks@example.com", "password": "password123"}
+        assert (
+            client.post(
+                "/api/v1/auth/register",
+                json={**credentials, "name": "Subtask Owner"},
+            ).status_code
+            == 201
+        )
+        token = client.post("/api/v1/auth/login", json=credentials).json()["data"][
+            "access_token"
+        ]
+        client.headers["Authorization"] = "Bearer " + token
+        first_project = client.post(
+            "/api/v1/projects", json={"name": "Parent project"}
+        ).json()["data"]["id"]
+        other_project = client.post(
+            "/api/v1/projects", json={"name": "Other project"}
+        ).json()["data"]["id"]
+        parent = client.post(
+            f"/api/v1/projects/{first_project}/tasks", json={"title": "Prepare launch"}
+        ).json()["data"]
+        other_parent = client.post(
+            f"/api/v1/projects/{other_project}/tasks", json={"title": "Other work"}
+        ).json()["data"]
+
+        created = client.post(
+            f"/api/v1/projects/{first_project}/tasks",
+            json={"title": "Draft release notes", "parent_task_id": parent["id"]},
+        )
+        assert created.status_code == 201
+        assert created.json()["data"]["parent_task_id"] == parent["id"]
+        assert len(
+            client.get(f"/api/v1/projects/{first_project}/tasks").json()["data"]
+        ) == 1
+        listed_subtasks = client.get(
+            f"/api/v1/tasks/{parent['id']}/subtasks"
+        ).json()["data"]
+        assert len(listed_subtasks) == 1
+        assert listed_subtasks[0]["id"] == created.json()["data"]["id"]
+
+        nested = client.post(
+            f"/api/v1/projects/{first_project}/tasks",
+            json={
+                "title": "Too deeply nested",
+                "parent_task_id": created.json()["data"]["id"],
+            },
+        )
+        cross_project = client.post(
+            f"/api/v1/projects/{first_project}/tasks",
+            json={"title": "Wrong project", "parent_task_id": other_parent["id"]},
+        )
+        assert nested.status_code == 422
+        assert cross_project.status_code == 422
+    finally:
+        main.app.dependency_overrides.clear()
+        engine.dispose()

@@ -63,6 +63,7 @@ class TaskInput(Input):
     title: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=10000)
     assignee_id: str | None = None
+    parent_task_id: str | None = None
     priority: Literal["low", "medium", "high"] = "medium"
     due_date: datetime | None = None
 
@@ -77,6 +78,11 @@ class TaskInput(Input):
     @field_validator("assignee_id")
     @classmethod
     def validate_assignee_id(cls, value):
+        return str(UUID(value)) if value is not None else value
+
+    @field_validator("parent_task_id")
+    @classmethod
+    def validate_parent_task_id(cls, value):
         return str(UUID(value)) if value is not None else value
 
 

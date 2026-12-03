@@ -47,7 +47,9 @@ def check_assignee(s, p, id):
 
 
 def list_tasks(s, u, project_id, search, status, priority, page, limit, mine=False):
-    q = select(Task).where(Task.project_id.in_(visible_projects(u.id)))
+    q = select(Task).where(
+        Task.project_id.in_(visible_projects(u.id)), Task.parent_task_id.is_(None)
+    )
     if project_id:
         q = q.where(Task.project_id == project_id)
     if search:

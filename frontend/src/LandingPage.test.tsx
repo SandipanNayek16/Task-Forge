@@ -68,6 +68,12 @@ describe('TaskForge public experience', () => {
   it('persists the chosen public theme', async () => {
     const user = userEvent.setup();
     mountLanding();
+    expect(document.querySelector('main.landing')).toHaveClass('landing-dark');
+
+    await user.click(screen.getByRole('button', { name: /switch to light mode/i }));
+    expect(localStorage.getItem('taskforge-theme')).toBe('light');
+    expect(document.querySelector('main.landing')).not.toHaveClass('landing-dark');
+
     await user.click(screen.getByRole('button', { name: /switch to dark mode/i }));
     expect(localStorage.getItem('taskforge-theme')).toBe('dark');
     expect(document.querySelector('main.landing')).toHaveClass('landing-dark');
