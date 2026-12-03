@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import ParticleText from './components/ParticleText.jsx';
 import TechText from './components/TechText.jsx';
+import AnimatedContent from './components/AnimatedContent.jsx';
 const ForgeScene = lazy(() => import('./ForgeScene'));
 
 function MagneticLink({
@@ -454,7 +455,16 @@ export default function LandingPage() {
         </section>
 
         <section className="product-showcase" id="product">
-          <div className="section-intro">
+          <AnimatedContent
+            className="section-intro"
+            distance={100}
+            direction="vertical"
+            duration={0.8}
+            ease="power3.out"
+            blur={0}
+            stagger={0.08}
+            threshold={0.1}
+          >
             <p className="landing-eyebrow">THE WORKSPACE</p>
             <h2>
               Everything in view.
@@ -464,7 +474,7 @@ export default function LandingPage() {
             <p>
               A connected view of projects, tasks, and the people moving them forward.
             </p>
-          </div>
+          </AnimatedContent>
           <motion.div
             ref={showcaseRef}
             className="showcase-frame"
