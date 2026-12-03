@@ -120,9 +120,9 @@ function formatTimestamp(value: string) {
 function savedTheme() {
   try {
     const preference = localStorage.getItem('taskforge-theme');
-    return preference ? preference === 'light' : true;
+    return preference === 'light';
   } catch {
-    return true;
+    return false;
   }
 }
 function persistTheme(light: boolean) {
@@ -819,8 +819,8 @@ function Dashboard() {
               strokeLinecap="round"
             />
             <circle cx="270" cy="73" r="5" fill="#b8afff" />
-            <circle cx="82" cy="178" r="3.5" fill="#82e8cf" />
-            <circle cx="233" cy="208" r="3" fill="#ffcf93" />
+            <circle cx="82" cy="178" r="3.5" fill="#ed76d4" />
+            <circle cx="233" cy="208" r="3" fill="#a99dff" />
             <defs>
               <linearGradient
                 id="orbitA"
@@ -832,7 +832,7 @@ function Dashboard() {
               >
                 <stop stopColor="#a59aff" stopOpacity=".12" />
                 <stop offset=".55" stopColor="#b1a6ff" stopOpacity=".78" />
-                <stop offset="1" stopColor="#7ce3d1" stopOpacity=".14" />
+                <stop offset="1" stopColor="#ed76d4" stopOpacity=".14" />
               </linearGradient>
               <linearGradient
                 id="orbitB"
@@ -842,9 +842,9 @@ function Dashboard() {
                 y2="57"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#7ce3d1" stopOpacity=".15" />
+                <stop stopColor="#ed76d4" stopOpacity=".15" />
                 <stop offset=".56" stopColor="#a89eff" stopOpacity=".66" />
-                <stop offset="1" stopColor="#ffcf93" stopOpacity=".15" />
+                <stop offset="1" stopColor="#a99dff" stopOpacity=".15" />
               </linearGradient>
               <linearGradient
                 id="orbitC"
@@ -854,8 +854,8 @@ function Dashboard() {
                 y2="160"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#82e8cf" stopOpacity="0" />
-                <stop offset=".48" stopColor="#82e8cf" />
+                <stop stopColor="#ed76d4" stopOpacity="0" />
+                <stop offset=".48" stopColor="#ed76d4" />
                 <stop offset="1" stopColor="#b7a8ff" stopOpacity="0" />
               </linearGradient>
             </defs>
