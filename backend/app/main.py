@@ -399,7 +399,9 @@ def add_member(id: str, body: MemberInput, user=Depends(current), s=Depends(db))
     authorize(s, user, "member.manage", item)
     target = s.scalar(select(User).where(User.email == str(body.email).lower()))
     if not target:
-        raise HTTPException(404, "Registered user not found")
+        raise HTTPException(404, "No TaskForge account exists for that email")
+    if s.get(Member, (item.id, target.id)):
+        raise HTTPException(409, "That person is already a project member")
     s.add(Member(project_id=item.id, user_id=target.id))
     s.commit()
     return ok(serialize(target))
