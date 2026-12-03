@@ -6320,3 +6320,246 @@ body > #root > .not-found .not-found-secondary {
 .forge-canvas:active {
   cursor: grabbing;
 }
+
+/* Motion system: pointer-reactive depth, crisp hover trails, and layered light. */
+.welcome-art {
+  transform: perspective(900px) rotateX(var(--art-tilt-x, 0deg))
+    rotateY(var(--art-tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.welcome-orbit {
+  animation-duration: 34s;
+  filter: drop-shadow(0 0 12px #b7a8ff18);
+}
+.orbit-core {
+  transition:
+    box-shadow 380ms ease,
+    border-color 380ms ease,
+    background 380ms ease;
+}
+.welcome-art:hover .orbit-core {
+  border-color: #ffffff55;
+  box-shadow:
+    0 0 58px #c4926850,
+    0 0 110px #9d7cff28,
+    inset 0 1px #ffffff88;
+}
+.welcome-art:hover .floating-note {
+  border-color: #ffffff45;
+  background: #ffffff1c;
+}
+
+.project-card {
+  position: relative;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+.project-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    300px circle at var(--pointer-x, 50%) var(--pointer-y, 0%),
+    color-mix(in srgb, var(--accent) 11%, transparent),
+    transparent 68%
+  );
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+.project-card > * {
+  position: relative;
+  z-index: 1;
+  transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.project-card-top {
+  transform: translateZ(14px);
+}
+.project-card h3,
+.project-card p {
+  transform: translateZ(9px);
+}
+.project-card .project-progress,
+.project-card .project-card-activity,
+.project-card .project-open {
+  transform: translateZ(5px);
+}
+.project-card-icon {
+  transition:
+    transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 360ms ease,
+    filter 360ms ease;
+}
+.project-progress-track > span {
+  position: relative;
+  overflow: hidden;
+  background-size: 160% 100%;
+}
+.project-progress-track > span::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 12%, #ffffff7a 48%, transparent 82%);
+  content: '';
+  opacity: 0;
+  transform: translateX(-110%);
+}
+
+.task-list-card {
+  transform-style: preserve-3d;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+.task-list-card .pill {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 240ms ease;
+}
+.task-list-card:hover .pill {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent), transparent 84%);
+}
+.task-sortable.is-dragging {
+  transition:
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease !important;
+}
+.kanban-column.kanban-drop-over {
+  animation: drop-zone-arrive 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+aside a {
+  overflow: hidden;
+}
+aside a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #ffffff12, transparent 70%);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-12%);
+  transition:
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+aside a:hover::after,
+aside a.active::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+aside a.active {
+  box-shadow:
+    inset 2px 0 #c49268,
+    0 0 24px #c4926810;
+}
+
+.shell main button:not(.secondary):not(.ghost):not(.icon-button) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.shell main button:not(.secondary):not(.ghost):not(.icon-button)::after {
+  position: absolute;
+  z-index: -1;
+  top: -80%;
+  bottom: -80%;
+  left: -35%;
+  width: 24%;
+  background: linear-gradient(90deg, transparent, #ffffff35, transparent);
+  content: '';
+  pointer-events: none;
+  transform: skewX(-18deg);
+}
+.shell main button:not(.secondary):not(.ghost):not(.icon-button):hover::after {
+  animation: button-sweep 760ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.search:focus-within {
+  animation: search-focus-arrive 280ms ease-out both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover {
+    transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+      translate3d(0, -5px, 0) scale(1.008);
+  }
+  .project-card:hover::before {
+    opacity: 1;
+  }
+  .project-card:hover .project-card-icon {
+    filter: saturate(1.2);
+    transform: translateZ(20px) rotate(-6deg) scale(1.09);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent), transparent 84%);
+  }
+  .project-card:hover .project-progress-track > span::after {
+    animation: progress-sweep 900ms 90ms ease-out both;
+  }
+  .task-list-card:hover:not(.task-sortable) {
+    transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+      translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes button-sweep {
+  to {
+    transform: translateX(620%) skewX(-18deg);
+  }
+}
+@keyframes progress-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%);
+  }
+  20% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(130%);
+  }
+}
+@keyframes search-focus-arrive {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent), transparent 100%);
+  }
+  55% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 84%);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent), transparent 100%);
+  }
+}
+@keyframes drop-zone-arrive {
+  from {
+    transform: scale(0.985);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.shell.motion-reduced .welcome-art,
+.shell.motion-reduced .project-card:hover,
+.shell.motion-reduced .task-list-card:hover:not(.task-sortable),
+.shell.motion-reduced .task-sortable.is-dragging,
+.shell.motion-reduced .kanban-column.kanban-drop-over {
+  transform: none !important;
+  animation: none !important;
+}
+.shell.motion-reduced .project-card > *,
+.shell.motion-reduced .project-card-icon {
+  transform: none !important;
+  transition-duration: 0.01ms !important;
+}
+.shell.motion-reduced .project-card::before,
+.shell.motion-reduced .project-progress-track > span::after,
+.shell.motion-reduced main button::after {
+  display: none !important;
+}
