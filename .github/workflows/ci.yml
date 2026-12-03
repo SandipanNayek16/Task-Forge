@@ -75,7 +75,27 @@ jobs:
       - name: Validate vercel.json
         working-directory: frontend
         run: |
-          node -e 'const config = JSON.parse(require("fs").readFileSync("vercel.json", "utf8")); const apiHeaders = config.headers?.find((rule) => rule.source === "/api/:path*")?.headers ?? []; if (!apiHeaders.some((header) => header.key.toLowerCase() === "cache-control" && header.value === "no-store")) throw new Error("API responses must use Cache-Control: no-store");'
+          node <<'NODE'
+          const config = JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'));
+          const headersFor = (source) => config.headers?.find((rule) => rule.source === source)?.headers ?? [];
+          const globalHeaders = headersFor('/(.*)');
+          const required = new Map([
+            ['content-security-policy', "default-src 'self'"],
+            ['x-content-type-options', 'nosniff'],
+            ['x-frame-options', 'DENY'],
+            ['referrer-policy', 'strict-origin-when-cross-origin'],
+            ['permissions-policy', 'camera=(), geolocation=(), microphone=()'],
+          ]);
+          for (const [key, value] of required) {
+            if (!globalHeaders.some((header) => header.key.toLowerCase() === key && header.value.includes(value))) {
+              throw new Error(`Missing expected ${key} security header`);
+            }
+          }
+          const apiHeaders = headersFor('/api/:path*');
+          if (!apiHeaders.some((header) => header.key.toLowerCase() === 'cache-control' && header.value === 'no-store')) {
+            throw new Error('API responses must use Cache-Control: no-store');
+          }
+          NODE
 
   docker:
     needs: [backend, frontend]

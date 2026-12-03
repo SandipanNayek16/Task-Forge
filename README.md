@@ -4,9 +4,9 @@ A project and workflow management workspace for the ARTH Full Stack Engineer ass
 
 ## Current design transformation
 
-The Awwwards-level product-design work is being developed on `codex/taskforge-awwwards-transformation`. It adds a public product landing page, original TaskForge identity, responsive light/dark surfaces, a lazy WebGL Forge Engine with a static fallback, an authorized command palette, and keyboard/pointer Kanban movement backed by the existing task API. The product preview uses clearly labeled illustrative data; authenticated pages continue to use the real API and existing PBAC.
+The current product design includes an original TaskForge identity, responsive light and dark surfaces, a lazy WebGL Forge Engine with a static fallback, an authorized command palette, and keyboard/pointer Kanban movement backed by the existing task API. The product preview uses clearly labeled illustrative data; authenticated pages continue to use the real API and existing PBAC. The landing page also supports a consistent light palette and pointer-reactive 3D motion.
 
-This branch has **not** been deployed. Review and approval are required before merging or deploying it. Design rationale and tokens are in [DESIGN_RESEARCH.md](DESIGN_RESEARCH.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); local check results are tracked in [PRODUCTION_VERIFICATION.md](PRODUCTION_VERIFICATION.md).
+Design rationale and tokens are in [DESIGN_RESEARCH.md](DESIGN_RESEARCH.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); current check results and production verification are tracked in [PRODUCTION_VERIFICATION.md](PRODUCTION_VERIFICATION.md).
 
 ## Live Production URLs
 
@@ -17,7 +17,7 @@ This branch has **not** been deployed. Review and approval are required before m
 ## Architecture
 
 ### Local Development (Docker Compose)
-Browser → Nginx (`localhost:3000`, React SPA + same-origin `/api/` proxy) → FastAPI (`backend:8000`) → PBAC / Services → SQLAlchemy → PostgreSQL 16 (`db:5432`).
+Browser → Nginx (`localhost:3000`, React SPA + same-origin `/api/` proxy) → FastAPI (`backend:8000`) → PBAC / Services → SQLAlchemy → PostgreSQL 16 (`db:5432`). If either default port is busy, set `TASKFORGE_WEB_PORT` or `TASKFORGE_API_PORT` before running Compose.
 
 ### Production (Vercel + Render + PostgreSQL)
 Browser → Vercel (`https://<your-app>.vercel.app`, React SPA + `/api/:path*` rewrite proxy) → Render Docker Web Service (`https://<your-api>.onrender.com`, FastAPI + Uvicorn) → PostgreSQL.
