@@ -392,7 +392,7 @@ export default function LandingPage() {
                       introDuration={2}
                       clickKick
                       guides={false}
-                      selection={false}
+                      selection
                       labels={false}
                       draggable={false}
                       style={{ width: '100%', height: '100%' }}
