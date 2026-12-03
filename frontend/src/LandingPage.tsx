@@ -40,7 +40,13 @@ const LazySparklesCore = lazy(() =>
 );
 const LazyAeroShards = lazy(() => import('./components/AeroShards'));
 
-function LandingFinalSparkles() {
+function LandingAtmosphereSparkles({
+  dark,
+  reduce,
+}: {
+  dark: boolean;
+  reduce: boolean | null;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isNearViewport, setIsNearViewport] = useState(false);
 
@@ -66,8 +72,8 @@ function LandingFinalSparkles() {
   }, []);
 
   return (
-    <div ref={containerRef} className="landing-final-sparkles" aria-hidden="true">
-      {isNearViewport && (
+    <div ref={containerRef} className="landing-atmosphere-sparkles" aria-hidden="true">
+      {isNearViewport && !reduce && (
         <Suspense fallback={null}>
           <LazySparklesCore
             background="transparent"
@@ -75,11 +81,39 @@ function LandingFinalSparkles() {
             maxSize={1}
             speed={2}
             particleDensity={220}
-            particleColor="#d8cbff"
+            particleColor={dark ? '#d8cbff' : '#7967ba'}
             className="landing-final-sparkles-core"
           />
         </Suspense>
       )}
+    </div>
+  );
+}
+
+function LandingAtmosphere({ dark, reduce }: { dark: boolean; reduce: boolean | null }) {
+  return (
+    <div className="landing-atmosphere" aria-hidden="true">
+      {!reduce && (
+        <Suspense fallback={null}>
+          <LazyAeroShards
+            className="landing-atmosphere-shards"
+            shardColor="#896ABD"
+            accentColor="#A855F7"
+            placement="full"
+            material="glass"
+            markers="plus"
+            count={1300}
+            depthOfField={0.75}
+            vignette={0.3}
+            mouseInteraction
+            pulseOnClick
+            holdToGather
+            lightMode={!dark}
+            dpr={1.25}
+          />
+        </Suspense>
+      )}
+      <LandingAtmosphereSparkles dark={dark} reduce={reduce} />
     </div>
   );
 }
@@ -362,6 +396,7 @@ export default function LandingPage() {
         className={`landing ${dark ? 'landing-dark' : ''}`}
         data-opening={opening && !reduce}
       >
+        <LandingAtmosphere dark={dark} reduce={reduce} />
         <nav className="landing-nav">
           <Link to="/" className="landing-brand" aria-label="TaskForge home">
             <span>
@@ -503,29 +538,6 @@ export default function LandingPage() {
         </section>
 
         <div className="landing-middle">
-          {!reduce && (
-            <div className="landing-shards-layer" aria-hidden="true">
-              <Suspense fallback={null}>
-                <LazyAeroShards
-                  className="landing-shards"
-                  shardColor="#896ABD"
-                  accentColor="#A855F7"
-                  placement="full"
-                  material="glass"
-                  markers="plus"
-                  count={1300}
-                  depthOfField={0.75}
-                  vignette={0.3}
-                  mouseInteraction
-                  pulseOnClick
-                  holdToGather
-                  lightMode={!dark}
-                  dpr={1.25}
-                />
-              </Suspense>
-            </div>
-          )}
-
           <section className="product-showcase" id="product">
             <AnimatedContent
               className="section-intro"
@@ -804,7 +816,6 @@ export default function LandingPage() {
 
         <section className="landing-final">
           <div className="final-orbit" aria-hidden="true" />
-          <LandingFinalSparkles />
           <p className="landing-eyebrow">MAKE THE NEXT MOVE COUNT</p>
           <div className="landing-final-heading" role="heading" aria-level={2}>
             <ParticleText
