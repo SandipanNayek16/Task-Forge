@@ -6109,3 +6109,201 @@ body > #root > .not-found .not-found-secondary {
     font-size: 15px;
   }
 }
+
+/* A consistent, high-contrast light palette for every landing-page section. */
+.landing:not(.landing-dark) {
+  --land-bg: #f7f6fc;
+  --land-surface: #f0eef8;
+  --land-ink: #1a1728;
+  --land-copy: #57546b;
+  --land-line: #d8d4e8;
+  --land-accent: #5f4acb;
+  background:
+    radial-gradient(ellipse at 88% 4%, #e5dcff66, transparent 28%),
+    var(--land-bg);
+  color-scheme: light;
+}
+.landing:not(.landing-dark) .landing-brand > span {
+  border: 1px solid #ffffff99;
+  background: linear-gradient(145deg, #755ee0, #a35bd0 72%, #6f7ee2);
+  color: #fff;
+  box-shadow: 0 5px 20px #6652bd35;
+}
+.landing:not(.landing-dark) .landing-hero {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 76% 45%, #d7cbff70, transparent 36%),
+    radial-gradient(ellipse at 97% 15%, #f1d8f450, transparent 28%);
+}
+.landing:not(.landing-dark) .hero-grid {
+  opacity: 0.44;
+  background-image:
+    linear-gradient(to right, #8275b21d 1px, transparent 1px),
+    linear-gradient(to bottom, #8275b21d 1px, transparent 1px);
+}
+.landing:not(.landing-dark) .landing-eyebrow {
+  color: #5945bc;
+}
+.landing:not(.landing-dark) .landing-eyebrow > span {
+  background: #765fe0;
+  box-shadow: 0 0 0 4px #765fe01c;
+}
+.landing:not(.landing-dark) .landing em {
+  background: linear-gradient(100deg, #5f4acb 4%, #9a4fc2 53%, #586ecb 100%);
+  background-clip: text;
+  color: transparent;
+}
+.landing:not(.landing-dark) .landing-cta {
+  background: linear-gradient(110deg, #6651d0, #805acb 58%, #626fd0);
+  box-shadow: 0 8px 26px #6250bb2b, inset 0 1px #ffffff70;
+  color: #fff !important;
+}
+.landing:not(.landing-dark) .landing-cta:hover {
+  box-shadow: 0 12px 30px #6250bb40, inset 0 1px #ffffff90;
+}
+.landing:not(.landing-dark) .hero-secondary {
+  border-color: #bcb5d2;
+  background: #ffffff8c;
+  color: #29243e;
+}
+.landing:not(.landing-dark) .hero-note span {
+  background: #e7e2fa;
+  color: #5c4bb8;
+}
+.landing:not(.landing-dark) .forge-engine::before {
+  content: '';
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8064df33 0%, #bd69d51a 36%, transparent 72%);
+  filter: blur(20px);
+  animation: forge-aura 8s ease-in-out infinite alternate;
+}
+.landing:not(.landing-dark) .forge-caption {
+  color: #514c68;
+}
+.landing:not(.landing-dark) .forge-caption i,
+.landing:not(.landing-dark) .hero-index span {
+  background: linear-gradient(90deg, #745cda, #aa61c5);
+  box-shadow: 0 0 12px #8264d94a;
+}
+.landing:not(.landing-dark) .showcase-window {
+  border-color: #d9d3eb;
+  background: linear-gradient(145deg, #fff, #f5f3fb 70%);
+  box-shadow: 0 30px 90px #33285016, 0 0 50px #7d5bff0b;
+}
+.landing:not(.landing-dark) .showcase-sidebar {
+  background: #f5f3fb;
+}
+.landing:not(.landing-dark) .showcase-sidebar > span.showcase-active {
+  background: #e8e3fb;
+  color: #4e3daa;
+}
+.landing:not(.landing-dark) .showcase-greeting > span {
+  background: linear-gradient(100deg, #7459d7, #a75cc6);
+  color: #fff;
+}
+.landing:not(.landing-dark) .showcase-project-icon {
+  background: #e7e1fa;
+  color: #5a48b0;
+}
+.landing:not(.landing-dark) .showcase-project-icon.c1 {
+  background: #e2e9fb;
+  color: #4863b3;
+}
+.landing:not(.landing-dark) .showcase-project-icon.c2 {
+  background: #f4e1f1;
+  color: #984a8e;
+}
+.landing:not(.landing-dark) .showcase-bar i {
+  background: linear-gradient(90deg, #7459d7, #a75cc6);
+}
+.landing:not(.landing-dark) .feature-card {
+  border-color: #ded9ec;
+  background:
+    radial-gradient(ellipse at 90% 7%, #9b59ff0b, transparent 48%),
+    linear-gradient(145deg, #fff, #f5f3fb 80%);
+  box-shadow: 0 10px 35px #30254c0a, inset 0 1px #ffffff;
+}
+.landing:not(.landing-dark) .feature-card:hover {
+  border-color: #aaa0df;
+  box-shadow: 0 18px 45px #382b6418, 0 0 25px #855bff0c;
+}
+.landing:not(.landing-dark) .workflow-section {
+  background:
+    radial-gradient(ellipse at 100% 45%, #e4ddf855, transparent 40%),
+    #eeecf6;
+}
+.landing:not(.landing-dark) .workflow-progress-track {
+  background: #d8d3e8;
+}
+.landing:not(.landing-dark) .workflow-progress-fill {
+  background: linear-gradient(180deg, #7961df, #657ad5 52%, #ae62c1);
+  box-shadow: 0 0 14px #8069dc63;
+}
+.landing:not(.landing-dark) .workflow-step.is-active .workflow-number {
+  border-color: #8069d5;
+  background: #8069d51b;
+  color: #5745b8;
+  box-shadow: 0 0 20px #8069d51b;
+}
+.landing:not(.landing-dark) .workflow-step.is-active .workflow-state {
+  border-color: #7666d5;
+  background: #7666d51a;
+  color: #5140b5;
+}
+.landing:not(.landing-dark) .policy-visual {
+  border-color: #d3cde5;
+  background: #fff;
+  box-shadow: 0 25px 75px #34295712, inset 0 1px #fff;
+}
+.landing:not(.landing-dark) .policy-person > i {
+  background: #e8e4f3;
+  color: #514b68;
+}
+.landing:not(.landing-dark) .policy-rule.current {
+  border-color: #8774dc;
+  background: #f4f1ff;
+}
+.landing:not(.landing-dark) .policy-result {
+  background: #e9f3ee;
+  color: #315e4e;
+}
+.landing:not(.landing-dark) .landing-final {
+  background:
+    radial-gradient(ellipse at 50% 50%, #7952c43b, transparent 44%),
+    linear-gradient(135deg, #24203b, #3b2d6d 58%, #292344);
+  color: #faf8ff;
+}
+.landing:not(.landing-dark) .landing-final .landing-eyebrow,
+.landing:not(.landing-dark) .landing-final h2 em {
+  color: #d4c6ff;
+  background: none;
+}
+.landing:not(.landing-dark) .landing-final > p:not(.landing-eyebrow) {
+  color: #d6d1e7;
+}
+.landing:not(.landing-dark) .landing-final .landing-cta {
+  background: linear-gradient(110deg, #f6f1ff, #ded8ff);
+  box-shadow: 0 8px 26px #0c092a44, inset 0 1px #fff;
+  color: #282047 !important;
+}
+.landing:not(.landing-dark) .final-signin {
+  color: #e4def4 !important;
+}
+.landing:not(.landing-dark) .final-orbit {
+  border-color: #d4c6ff30;
+  box-shadow: 0 0 75px #b499ff16, inset 0 0 60px #ac77ff16;
+}
+.landing:not(.landing-dark) .landing-footer {
+  border-color: #d8d4e8;
+  background: #f3f1f9;
+}
+
+.forge-canvas {
+  cursor: grab;
+}
+.forge-canvas:active {
+  cursor: grabbing;
+}

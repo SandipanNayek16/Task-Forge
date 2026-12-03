@@ -65,7 +65,7 @@ function MagneticLink({
   );
 }
 
-function ForgeEngine() {
+function ForgeEngine({ dark }: { dark: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [supported, setSupported] = useState(false);
@@ -115,7 +115,7 @@ function ForgeEngine() {
       <div className="forge-engine-fallback" aria-hidden="true" />
       {visible && supported && (
         <Suspense fallback={null}>
-          <ForgeScene active={!reduce} />
+          <ForgeScene active={!reduce} darkMode={dark} />
         </Suspense>
       )}
       <span className="forge-caption">
@@ -421,7 +421,7 @@ export default function LandingPage() {
                   }
             }
           >
-            <ForgeEngine />
+            <ForgeEngine dark={dark} />
           </motion.div>
           <div className="hero-index">
             01 <span /> 04
