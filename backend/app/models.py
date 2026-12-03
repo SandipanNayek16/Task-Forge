@@ -72,6 +72,9 @@ class Task(Base, Timestamp):
     due_date: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    parent_task_id: Mapped[str | None] = mapped_column(
+        ForeignKey("tasks.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     __table_args__ = (
         CheckConstraint("status in ('todo','in_progress','completed')"),
         CheckConstraint("priority in ('low','medium','high')"),

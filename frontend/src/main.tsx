@@ -86,6 +86,7 @@ type ProjectStats = {
 type Task = {
   id: string;
   project_id: string;
+  parent_task_id: string | null;
   title: string;
   description: string;
   status: string;
@@ -379,17 +380,50 @@ function Shell({ children }: { children: ReactNode }) {
   const [searchTasks, setSearchTasks] = useState<Task[]>([]);
   const [searchError, setSearchError] = useState('');
   const navigate = useNavigate();
+  const goSequenceAt = React.useRef(0);
   useEffect(() => {
     const hotkey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPaletteOpen((open) => !open);
+        return;
       }
-      if (event.key === 'Escape') setMobileNavOpen(false);
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false);
+        goSequenceAt.current = 0;
+        return;
+      }
+      const target = event.target;
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.isComposing ||
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            Boolean(target.closest('input, textarea, select, [role="textbox"]'))))
+      ) {
+        goSequenceAt.current = 0;
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key === 'g' && !event.repeat) {
+        goSequenceAt.current = Date.now();
+        return;
+      }
+      const route =
+        Date.now() - goSequenceAt.current <= 900
+          ? { o: '/dashboard', p: '/projects', m: '/my-tasks' }[key]
+          : undefined;
+      goSequenceAt.current = 0;
+      if (route) {
+        event.preventDefault();
+        navigate(route);
+      }
     };
     window.addEventListener('keydown', hotkey);
     return () => window.removeEventListener('keydown', hotkey);
-  }, []);
+  }, [navigate]);
   useEffect(() => {
     if (!paletteOpen || paletteQuery.trim().length < 2) {
       setSearchProjects([]);
@@ -465,6 +499,9 @@ function Shell({ children }: { children: ReactNode }) {
         'shell ' + (light ? 'light' : 'dark') + (reducedMotion ? ' motion-reduced' : '')
       }
     >
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       {mobileNavOpen && (
         <button
           className="nav-scrim"
@@ -531,7 +568,7 @@ function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <header className="topbar">
           <button
             className="mobile-nav-toggle"
@@ -1029,7 +1066,7 @@ function ProjectInsights({
   if (unavailable) {
     return (
       <div className="project-insights-unavailable" role="status">
-        Project analytics will appear after the workspace API is updated.
+        Project analytics are temporarily unavailable.
       </div>
     );
   }
@@ -1660,7 +1697,12 @@ function TaskQuickView({
     { user } = useContext(Auth),
     dialog = React.useRef<HTMLDialogElement>(null),
     [saving, setSaving] = useState(false),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    [subtasks, setSubtasks] = useState<Task[]>([]),
+    [subtaskTitle, setSubtaskTitle] = useState(''),
+    [subtaskSaving, setSubtaskSaving] = useState(false),
+    [subtaskError, setSubtaskError] = useState(''),
+    [subtaskMessage, setSubtaskMessage] = useState('');
   useEffect(() => {
     const current = dialog.current;
     if (!current) return;
@@ -1669,6 +1711,33 @@ function TaskQuickView({
       if (current.open) current.close();
     };
   }, []);
+  useEffect(() => {
+    const task = taskState.data;
+    if (!task || task.parent_task_id) {
+      setSubtasks([]);
+      return;
+    }
+    setSubtaskError('');
+    setSubtaskMessage('');
+    const controller = new AbortController();
+    api<{ data: Task[] }>(
+      `/tasks/${encodeURIComponent(task.id)}/subtasks`,
+      'GET',
+      undefined,
+      true,
+      { signal: controller.signal },
+    )
+      .then((result) => {
+        if (!controller.signal.aborted) setSubtasks(result.data);
+      })
+      .catch((failure) => {
+        if (!controller.signal.aborted)
+          setSubtaskError(
+            failure instanceof Error ? failure.message : 'Subtasks could not be loaded.',
+          );
+      });
+    return () => controller.abort();
+  }, [taskState.data?.id, taskState.data?.parent_task_id]);
   async function changeStatus(nextStatus: string) {
     const task = taskState.data;
     if (!task || !statuses.includes(nextStatus) || saving || task.status === nextStatus)
@@ -1691,9 +1760,35 @@ function TaskQuickView({
       setSaving(false);
     }
   }
+  async function addSubtask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const task = taskState.data;
+    const title = subtaskTitle.trim();
+    if (!task || !title || subtaskSaving || task.parent_task_id) return;
+    setSubtaskSaving(true);
+    setSubtaskError('');
+    setSubtaskMessage('');
+    try {
+      const result = await api<{ data: Task }>(
+        `/projects/${encodeURIComponent(task.project_id)}/tasks`,
+        'POST',
+        { title, parent_task_id: task.id },
+      );
+      setSubtasks((current) => [...current, result.data]);
+      setSubtaskTitle('');
+      setSubtaskMessage('Subtask added.');
+    } catch (failure) {
+      setSubtaskError(
+        failure instanceof Error ? failure.message : 'Subtask could not be added.',
+      );
+    } finally {
+      setSubtaskSaving(false);
+    }
+  }
   const task = taskState.data;
   const canChangeStatus =
     task && (task.created_by === user?.id || task.assignee_id === user?.id);
+  const completedSubtasks = subtasks.filter((item) => item.status === 'completed').length;
   return (
     <dialog
       ref={dialog}
@@ -1769,6 +1864,74 @@ function TaskQuickView({
                 <strong>{formatTimestamp(task.updated_at)}</strong>
               </div>
             </div>
+            {!task.parent_task_id && (
+              <section className="subtask-section" aria-labelledby="subtask-heading">
+                <div className="subtask-heading-row">
+                  <div>
+                    <p className="eyebrow">BREAK IT DOWN</p>
+                    <h3 id="subtask-heading">Subtasks</h3>
+                  </div>
+                  {subtasks.length > 0 && (
+                    <span className="subtask-count">
+                      {completedSubtasks} / {subtasks.length} complete
+                    </span>
+                  )}
+                </div>
+                {subtasks.length > 0 && (
+                  <>
+                    <progress
+                      className="subtask-progress"
+                      max={subtasks.length}
+                      value={completedSubtasks}
+                      aria-label="Subtask completion"
+                    />
+                    <ul className="subtask-list">
+                      {subtasks.map((subtask) => (
+                        <li key={subtask.id}>
+                          <Link
+                            to={`/tasks/${encodeURIComponent(subtask.id)}`}
+                            onClick={() => dialog.current?.close()}
+                          >
+                            <span
+                              className={`subtask-check ${subtask.status === 'completed' ? 'is-complete' : ''}`}
+                              aria-hidden="true"
+                            >
+                              {subtask.status === 'completed' && <Check size={13} />}
+                            </span>
+                            <span className="subtask-copy">
+                              <strong>{subtask.title}</strong>
+                              <small>
+                                {label(subtask.status)} · {formatDate(subtask.due_date)}
+                              </small>
+                            </span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                <Notice error={subtaskError} />
+                <form className="subtask-form" onSubmit={addSubtask}>
+                  <input
+                    aria-label="Subtask title"
+                    autoComplete="off"
+                    maxLength={200}
+                    placeholder="Add a subtask"
+                    required
+                    value={subtaskTitle}
+                    onChange={(event) => setSubtaskTitle(event.target.value)}
+                  />
+                  <button type="submit" disabled={subtaskSaving || !subtaskTitle.trim()}>
+                    <Plus size={15} aria-hidden="true" />
+                    {subtaskSaving ? 'Adding…' : 'Add'}
+                  </button>
+                </form>
+                <div className="sr-only" role="status" aria-live="polite">
+                  {subtaskMessage}
+                </div>
+              </section>
+            )}
             <Notice error={error} />
             {task.status === 'completed' && (
               <div className="task-complete-note" role="status">
