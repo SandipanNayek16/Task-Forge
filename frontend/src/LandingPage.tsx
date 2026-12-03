@@ -1,10 +1,5 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
-import type {
-  ErrorInfo,
-  MouseEvent as ReactMouseEvent,
-  PointerEvent,
-  ReactNode,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -36,8 +31,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-
-const ForgeScene = lazy(() => import('./ForgeScene'));
+import ForgeScene from './ForgeScene';
 
 function MagneticLink({
   to,
@@ -71,79 +65,15 @@ function MagneticLink({
   );
 }
 
-class ForgeSceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Preserve the static sculpture if the optional WebGL layer cannot render.
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
 function ForgeEngine() {
-  const host = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [supported, setSupported] = useState(false);
   const reduce = useReducedMotion();
-  useEffect(() => {
-    const canvas = document.createElement('canvas');
-    let available = false;
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
-      .connection;
-    const capable =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(min-width: 761px) and (pointer: fine)').matches &&
-      (navigator.hardwareConcurrency || 8) > 4 &&
-      !connection?.saveData;
-    if (!capable) return;
-    try {
-      const context =
-        canvas.getContext('webgl', { powerPreference: 'low-power' }) ||
-        (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
-      available = Boolean(window.WebGLRenderingContext && context);
-      context?.getExtension('WEBGL_lose_context')?.loseContext();
-    } catch {
-      available = false;
-    }
-    setSupported(available);
-    if (!available || !host.current || typeof IntersectionObserver === 'undefined')
-      return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-      },
-      { rootMargin: '180px 0px', threshold: 0.01 },
-    );
-    observer.observe(host.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
   return (
     <div
       className="forge-engine"
-      ref={host}
       role="img"
       aria-label="Abstract sculptural rendering of focused work in motion"
     >
-      <div className="forge-engine-fallback" aria-hidden="true">
-        <span className="forge-ring forge-ring-a" />
-        <span className="forge-ring forge-ring-b" />
-        <span className="forge-jewel" />
-      </div>
-      {visible && supported && (
-        <Suspense fallback={null}>
-          <div className="forge-canvas">
-            <ForgeSceneBoundary>
-              <ForgeScene active={!reduce} />
-            </ForgeSceneBoundary>
-          </div>
-        </Suspense>
-      )}
+      <ForgeScene active={!reduce} />
       <span className="forge-caption">
         <i /> BUILT FOR THE WORK IN MOTION
       </span>

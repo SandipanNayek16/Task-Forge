@@ -3113,45 +3113,53 @@ dd {
   display: grid;
   place-items: center;
 }
-.forge-canvas,
-.forge-engine-fallback {
+.forge-scene {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-.forge-engine-fallback {
-  display: grid;
-  place-items: center;
+.forge-scene.is-paused * {
+  animation: none !important;
 }
-.forge-ring {
-  position: absolute;
-  width: 64%;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--land-accent), transparent 56%);
-  border-radius: 50%;
-  transform: rotateX(66deg) rotateZ(-24deg);
+.forge-aura {
+  opacity: 0.7;
+  animation: forge-aura 8s ease-in-out infinite alternate;
 }
-.forge-ring-a {
-  animation: forge-turn 34s linear infinite;
+.forge-orbit {
+  transform-box: view-box;
+  transform-origin: center;
 }
-.forge-ring-b {
-  width: 52%;
-  transform: rotateY(64deg) rotateZ(27deg);
-  border-color: color-mix(in srgb, #85937f, transparent 38%);
-  animation: forge-turn-reverse 42s linear infinite;
+.forge-orbit ellipse {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
-.forge-jewel {
-  width: 26%;
-  aspect-ratio: 1;
-  transform: rotate(45deg);
-  border: 1px solid color-mix(in srgb, var(--land-accent), transparent 22%);
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--land-accent), transparent 75%),
-    transparent 70%
-  );
-  box-shadow:
-    0 0 80px color-mix(in srgb, var(--land-accent), transparent 88%),
-    inset 0 0 40px color-mix(in srgb, var(--land-accent), transparent 85%);
+.forge-orbit-wide {
+  animation: forge-orbit-spin 48s linear infinite;
+}
+.forge-orbit-mid {
+  animation: forge-orbit-spin 38s linear infinite reverse;
+}
+.forge-orbit-deep {
+  animation: forge-orbit-spin 64s linear infinite;
+}
+.forge-satellite-field {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: forge-orbit-spin 52s linear infinite;
+}
+.forge-core-bob {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: forge-core-float 6.5s ease-in-out infinite;
+}
+.forge-particle {
+  animation: forge-particle-glow 3.8s ease-in-out infinite alternate;
+}
+.forge-particle-late {
+  animation-delay: 1.4s;
 }
 .forge-caption {
   position: absolute;
@@ -3991,17 +3999,6 @@ dd {
   color: var(--land-copy);
   font-size: 9px;
 }
-@keyframes forge-turn {
-  to {
-    transform: rotateX(66deg) rotateZ(336deg);
-  }
-}
-@keyframes forge-turn-reverse {
-  to {
-    transform: rotateY(64deg) rotateZ(-333deg);
-  }
-}
-
 /* Workspace navigation, command palette and mobile shell */
 .palette-trigger {
   min-height: 33px !important;
@@ -4751,10 +4748,6 @@ dd {
   height: 100%;
   transform: none;
 }
-.forge-canvas canvas {
-  display: block;
-  touch-action: pan-y;
-}
 .showcase-frame {
   transform-origin: 50% 25%;
   transform-style: preserve-3d;
@@ -5117,9 +5110,6 @@ dd {
     opacity: 0.62;
     pointer-events: none;
   }
-  .forge-canvas {
-    display: none;
-  }
   .showcase-frame {
     transform: none !important;
   }
@@ -5476,28 +5466,6 @@ dd {
   background: radial-gradient(circle, #8e51ff2b 0%, #e144cf15 36%, transparent 72%);
   filter: blur(18px);
   animation: forge-aura 8s ease-in-out infinite alternate;
-}
-.landing-dark .forge-ring {
-  box-shadow:
-    0 0 24px #9b7aff20,
-    inset 0 0 18px #697dff20;
-}
-.landing-dark .forge-ring-a {
-  border-color: #b393ff91;
-}
-.landing-dark .forge-ring-b {
-  border-color: #7797ff91;
-}
-.landing-dark .forge-jewel {
-  border-color: #e3d8ffbd;
-  border-radius: 32%;
-  background: linear-gradient(145deg, #ffffff2e, #ad77ff1c 42%, #90217728 76%, #ffffff08);
-  box-shadow:
-    0 0 95px #8859ff3d,
-    0 0 155px #e347cf18,
-    inset 0 0 42px #b7a5ff22,
-    inset 0 1px #ffffff6b;
-  animation: forge-jewel-float 7s ease-in-out infinite;
 }
 .landing-dark .forge-caption {
   color: #b7b3d0;
@@ -5900,13 +5868,28 @@ body > #root > .not-found .not-found-secondary {
     transform: scale(1.08);
   }
 }
-@keyframes forge-jewel-float {
+@keyframes forge-orbit-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes forge-core-float {
   0%,
   100% {
     translate: 0 0;
+    scale: 1;
   }
   50% {
-    translate: 0 -11px;
+    translate: 0 -7px;
+    scale: 1.018;
+  }
+}
+@keyframes forge-particle-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
   }
 }
 @media (max-width: 760px) {
