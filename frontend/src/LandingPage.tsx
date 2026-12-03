@@ -31,7 +31,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import ParticleText from './ParticleText';
+import ParticleText from './components/ParticleText.jsx';
 const ForgeScene = lazy(() => import('./ForgeScene'));
 
 function MagneticLink({
@@ -375,34 +375,9 @@ export default function LandingPage() {
               <span className="hero-title-mask">
                 <span className="hero-title-line">Turn complexity</span>
               </span>
-              <span className="hero-title-mask hero-title-particle-mask">
+              <span className="hero-title-mask">
                 <span className="hero-title-line">
-                  into{' '}
-                  <em className="hero-particle-word">
-                    <ParticleText
-                      text="clarity."
-                      particleSize={2}
-                      density={4}
-                      color="currentColor"
-                      highlightColor="#ff5a36"
-                      highlightMode="motion"
-                      shape="circle"
-                      intro="gather"
-                      scatter={96}
-                      gatherDuration={1400}
-                      stagger={320}
-                      clickBurst
-                      burstStrength={1}
-                      pointerRepel={34}
-                      repelRadius={116}
-                      idleDrift={0.28}
-                      trigger="hover"
-                      fontSize="inherit"
-                      fontWeight={560}
-                      fontFamily="inherit"
-                      glow
-                    />
-                  </em>
+                  into <em>clarity.</em>
                 </span>
               </span>
             </motion.h1>
@@ -724,11 +699,33 @@ export default function LandingPage() {
         <section className="landing-final">
           <div className="final-orbit" aria-hidden="true" />
           <p className="landing-eyebrow">MAKE THE NEXT MOVE COUNT</p>
-          <h2>
-            Good work starts
-            <br />
-            with a <em>clear view.</em>
-          </h2>
+          <div className="landing-final-heading" role="heading" aria-level={2}>
+            <ParticleText
+              className="landing-final-particle"
+              style={{ width: '100%', height: 360 }}
+              text="Launch Faster"
+              particleSize={2}
+              density={4}
+              color="currentColor"
+              highlightColor="#ff5a36"
+              highlightMode="motion"
+              shape="circle"
+              intro="gather"
+              scatter={180}
+              gatherDuration={1600}
+              stagger={420}
+              clickBurst
+              burstStrength={1}
+              pointerRepel={40}
+              repelRadius={120}
+              idleDrift={0.7}
+              trigger="hover"
+              fontSize="clamp(3rem, 12vw, 8rem)"
+              fontWeight={800}
+              fontFamily="inherit"
+              glow
+            />
+          </div>
           <p>
             Bring your projects into focus and give your team room to do its best work.
           </p>
