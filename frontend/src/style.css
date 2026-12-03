@@ -3105,7 +3105,7 @@ dd {
 }
 .forge-engine {
   position: absolute;
-  width: clamp(350px, 46vw, 700px);
+  width: clamp(300px, 38vw, 570px);
   aspect-ratio: 1;
   right: 2.5%;
   top: 48%;
@@ -4707,7 +4707,7 @@ dd {
 .forge-scroll-layer {
   position: absolute;
   z-index: 1;
-  width: clamp(350px, 46vw, 700px);
+  width: clamp(300px, 38vw, 570px);
   aspect-ratio: 1;
   right: 2.5%;
   top: 48%;
@@ -5071,14 +5071,14 @@ dd {
 }
 @media (max-width: 900px) {
   .forge-scroll-layer {
-    right: -10%;
+    right: 0;
     opacity: 0.74;
   }
 }
 @media (max-width: 760px) {
   .forge-scroll-layer {
-    width: min(107vw, 520px);
-    right: -10vw;
+    width: min(92vw, 430px);
+    right: 0;
     top: auto;
     bottom: -26px;
     translate: 0 0;
