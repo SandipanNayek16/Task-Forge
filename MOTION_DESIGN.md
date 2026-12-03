@@ -43,7 +43,9 @@ The opening can be skipped by keyboard or pointer. Controls remain regular seman
 
 The scene is dynamically imported, visibility-gated, and capped at a device pixel ratio of 1–1.35. It is skipped for small/touch contexts, low reported hardware concurrency, and data-saving connections. Particle count is bounded and no external textures or video backgrounds are used. CSS handles simple hover feedback; Motion handles scroll-linked transforms and the workflow progress state.
 
-The production frontend build was measured after implementation. The `ForgeScene` chunk is 892.70 kB uncompressed (238.61 kB gzip); the pre-change chunk was 890.58 kB (238.05 kB gzip). This remains above Vite's 500 kB advisory threshold, so the visual chunk is lazy but still large when loaded. No representative-device FPS or CPU-throttled measurement has been collected; this document does not claim a 60 FPS result.
+The production frontend build was measured after implementation. The `ForgeScene` chunk is 892.70 kB uncompressed (238.61 kB gzip); the pre-change chunk was 890.58 kB (238.05 kB gzip). Vite continues to report its 500 kB advisory. A Lighthouse 13.7.0 production audit on 2026-12-03 measured Performance 0.87 mobile and 0.89 desktop. With Lighthouse's simulated 4× mobile CPU slowdown, mobile LCP was 1.0 s, TBT 470 ms, CLS 0, and total transfer 179 KiB. Desktop LCP was 0.3 s, TBT 270 ms, CLS 0, and total transfer 417 KiB. The mobile audit did not request the Forge scene; desktop downloaded 243,422 bytes for it over the network. These are lab measurements, not representative-device field data or FPS measurements.
+
+That audit also found low contrast in the small warm-metal labels and sample-workspace text. The light-theme palette has been darkened in the follow-up branch. Lighthouse accessibility improved from 0.95 to 1.00 in both mobile and desktop audits, with zero remaining color-contrast findings. Responsive browser emulation was reviewed at 360×800, 390×844, and 768×1024. No horizontal overflow or clipped feature-card content was observed at those widths.
 
 ## Research and licensing
 
@@ -59,4 +61,4 @@ No third-party scene, premium snippet, or media asset is bundled. Existing depen
 
 ## Verification limits
 
-The landing page, login, and registration were visually inspected without submitting credentials. The browser had no authenticated TaskForge session, so dashboard, project, task, and real-data motion could not be inspected. Production sign-in, refresh cookies, and database behavior were not touched. Mobile breakpoints and reduced-motion behavior have code-level fallbacks, but a device-emulated screenshot and an actual assistive-technology audit remain to be collected.
+The landing page, login, and registration were visually inspected without submitting credentials. The browser had no authenticated TaskForge session, so dashboard, project, task, and real-data motion could not be inspected. Production sign-in, refresh cookies, and database behavior were not touched. The public page's anonymous refresh request returns 401 as expected when no session cookie is present; the Lighthouse console audit reports that response. The response contract was left intact. Reduced-motion fallbacks were code-reviewed, but a screen-reader audit and real-device FPS measurement remain outstanding.
