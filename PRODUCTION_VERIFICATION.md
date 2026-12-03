@@ -1,14 +1,16 @@
 # TaskForge Production Verification
 
-## Awwwards design branch — local only
+## Current state
 
-The current UI transformation is on `codex/taskforge-awwwards-transformation` and has not been deployed to the production URLs below. Public production endpoint checks describe the previously deployed revision only. Do not treat them as verification of this branch.
+The TaskForge landing and workspace transformation is merged to `main`; the light palette and hover-reactive Forge Engine are live on the production frontend. This audit has also identified missing browser security headers, a Docker build-time Nginx DNS issue, and Windows line-ending friction in the formatter. The current audit branch is addressing those findings; they are not live until its changes are merged and deployed.
 
-Current implementation adds the public landing experience and sample-workspace preview, original brand mark, self-hosted variable fonts, responsive theme controls, command palette, keyboard-accessible Kanban drag-and-drop using server-authoritative updates, and a lazy R3F Forge Engine with a CSS fallback. It preserves the existing authentication/session and API flow. The 3D chunk is intentionally deferred; its measured bundle is about 891 kB minified (238 kB gzip), so a real-device mobile performance review remains a deployment gate.
+Local checks for the current audit pass: frontend formatting, 4 frontend tests, TypeScript/Vite production build, backend tests (29 passed, the PostgreSQL-only test skipped locally), `npm audit` (0 findings), `pip-audit` (0 findings), `pip check`, Compose configuration, and Nginx image syntax validation. Full PostgreSQL regression and Docker jobs passed in GitHub Actions for the preceding production commit. The deferred 3D chunk remains about 896 kB minified (240 kB gzip) and triggers Vite's advisory.
 
-The latest local-only feature pass adds task quick view, list/board/calendar/activity views, project progress summaries, task status feedback, and a stored reduced-motion option. The project summary API is membership-scoped. These source changes have not been deployed.
+The production frontend and its same-origin API proxy return HTTP 200 for `/` and `/api/v1/health`; `/api/v1/auth/me` correctly returns 401 when unauthenticated. HSTS is present. The deployment record cannot be read through the Vercel connector because it requires reauthentication, so public endpoint checks are used for deployment verification.
 
-Local checks for the transformation are recorded below after the latest run. No production credential, account, database, or deployment was used.
+Historical UI and production checks are retained below for context. No production account, database record, or credential was used during this audit.
+
+## Historical UI transformation verification (2026-12-02)
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -22,14 +24,14 @@ Local checks for the transformation are recorded below after the latest run. No 
 | Workspace motion review | Pass | Local authenticated dashboard, projects, and task views were reviewed in light and dark themes. Hero orbit, stat entrance, route transitions, empty states, task filters, and navigation render without clipping. Theme was restored to the user's original light setting; no production data or deployment was changed. |
 | Local workspace workflow | Pass | In isolated QA only: sign-in, project creation/search, task search through the command palette, and pointer drag from Todo to In progress all completed through the API. QA records remain only in the disposable Compose database and are removed during cleanup. |
 | Browser console | Pass with development warning | No browser errors were observed. Two `THREE.Clock` deprecation warnings were captured from an older Vite development preview (port 5173), not the static QA build. |
-| Production verification | Not applicable to this branch | Deployment has not been requested or approved. |
+| Production verification at that time | Not applicable | That local-only pass preceded the merge and deployment. |
 
 **Last checked:** 2026-12-02
 **Frontend:** https://frontend-task-forge.vercel.app/
 **Backend:** https://task-forge-0k5w.onrender.com/
 **Repository:** https://github.com/SandipanNayek16/Task-Forge
 
-## Current verification
+## Earlier production verification record
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -67,7 +69,7 @@ Local checks for the transformation are recorded below after the latest run. No 
 
 ## Dependency audit
 
-`pip-audit` reported no known backend vulnerabilities after updating FastAPI, Starlette, PyJWT, and pytest. A fresh frontend audit on 2026-12-02 found four React Router advisories, including a high severity route matching ReDoS. `react-router-dom` is now pinned to 7.18.7, which includes the fixes; `npm audit` reports zero vulnerabilities. The Vite advisories remain resolved. The backend audit tool is not installed in this local environment, so its prior clean result is retained from the earlier audit and CI checks cover backend tests, migration, and startup validation.
+The current local audits report no known frontend or backend vulnerabilities. `npm audit` reports zero findings; `pip-audit -r backend/requirements.txt` reports no known vulnerabilities. The earlier React Router advisories were resolved by the current pinned version.
 
 ## Remaining operational checks
 

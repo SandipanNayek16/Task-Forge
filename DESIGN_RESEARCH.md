@@ -1,7 +1,7 @@
 # TaskForge Design Research
 
 **Research date:** 2026-12-02
-**Branch:** `codex/taskforge-awwwards-transformation`
+**Status:** The transformation has been merged to `main` and deployed to the production frontend.
 **Baseline:** `3adb821` (`style: refresh TaskForge with animated workspace UI`)
 
 ## Repository baseline
@@ -57,7 +57,7 @@ Implemented minimal set:
 - Lucide remains the only icon family. Charts use small, data-derived SVG rather than a charting dependency.
 - Geist for UI, Space Grotesk for display text, and Geist Mono for IDs/data; self-hosted font files avoid third-party font requests.
 
-No GSAP, Lenis, Drei, chart package, Spline runtime, or second animation framework is used. The marketing route and 3D scene are separate lazy chunks. The latest production build reports a 329.73 kB minified / 106.23 kB gzip app entry and a 890.58 kB minified / 237.91 kB gzip Forge Engine chunk. The 3D scene is deferred, but its chunk exceeds Vite's 500 kB advisory; review its load and frame-time on representative mobile hardware before deployment. Dependency license metadata is in `frontend/package-lock.json` and package registry metadata; the added font packages are OFL-1.1 and the added UI/3D/motion/test packages report MIT.
+No GSAP, Lenis, Drei, chart package, Spline runtime, or second animation framework is used. The marketing route and 3D scene are separate lazy chunks. The latest production build reports a 329.73 kB minified / 106.23 kB gzip app entry and a 890.58 kB minified / 237.91 kB gzip Forge Engine chunk. The 3D scene is deferred, but its chunk exceeds Vite's 500 kB advisory; monitor its load and frame-time on representative mobile hardware as the scene evolves. Dependency license metadata is in `frontend/package-lock.json` and package registry metadata; the added font packages are OFL-1.1 and the added UI/3D/motion/test packages report MIT.
 
 ## Final creative direction
 
