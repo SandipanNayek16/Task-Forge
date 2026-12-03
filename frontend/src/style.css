@@ -4695,7 +4695,7 @@ dd {
   height: 1.4em;
   color: var(--land-accent);
   line-height: 1;
-  vertical-align: -0.18em;
+  vertical-align: -0.4em;
 }
 .landing .hero-tech-text .tech-text {
   width: 100%;
