@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type { Group, Points } from 'three';
 
@@ -9,7 +9,15 @@ const orbitingObjects = [
   { radius: 2.45, speed: -0.08, size: 0.1, color: '#8ee4db', shape: 'octahedron' },
 ] as const;
 
-function CrystalCore({ active }: { active: boolean }) {
+function CrystalCore({
+  active,
+  hovered,
+  darkMode,
+}: {
+  active: boolean;
+  hovered: boolean;
+  darkMode: boolean;
+}) {
   const sculpture = useRef<Group>(null);
   const cage = useRef<Group>(null);
 
@@ -17,17 +25,30 @@ function CrystalCore({ active }: { active: boolean }) {
     if (!active) return;
     const elapsed = Math.min(delta, 0.04);
     if (sculpture.current) {
-      sculpture.current.rotation.y += elapsed * 0.16;
-      sculpture.current.rotation.x += elapsed * 0.055;
+      sculpture.current.rotation.y += elapsed * (hovered ? 0.62 : 0.16);
+      sculpture.current.rotation.x += elapsed * (hovered ? 0.12 : 0.055);
       sculpture.current.rotation.y +=
-        (pointer.x * 0.36 - sculpture.current.rotation.y) * elapsed * 0.62;
+        (pointer.x * (hovered ? 0.58 : 0.36) - sculpture.current.rotation.y) *
+        elapsed *
+        0.82;
       sculpture.current.rotation.x +=
-        (-pointer.y * 0.24 - sculpture.current.rotation.x) * elapsed * 0.62;
-      sculpture.current.position.y = Math.sin(clock.elapsedTime * 0.7) * 0.08;
+        (-pointer.y * (hovered ? 0.4 : 0.24) - sculpture.current.rotation.x) *
+        elapsed *
+        0.82;
+      const targetScale = hovered ? 1.3 : 1.16;
+      const scale =
+        sculpture.current.scale.x +
+        (targetScale - sculpture.current.scale.x) * elapsed * 4.5;
+      sculpture.current.scale.setScalar(scale);
+      sculpture.current.position.y =
+        Math.sin(clock.elapsedTime * (hovered ? 1.4 : 0.7)) * (hovered ? 0.12 : 0.08);
     }
     if (cage.current) {
-      cage.current.rotation.y -= elapsed * 0.075;
-      cage.current.rotation.x = Math.sin(clock.elapsedTime * 0.35) * 0.12;
+      cage.current.rotation.y -= elapsed * (hovered ? 0.24 : 0.075);
+      cage.current.rotation.x =
+        Math.sin(clock.elapsedTime * (hovered ? 0.8 : 0.35)) * 0.12 -
+        pointer.y * (hovered ? 0.16 : 0.04);
+      cage.current.rotation.z = pointer.x * (hovered ? 0.13 : 0.035);
     }
   });
 
@@ -36,11 +57,21 @@ function CrystalCore({ active }: { active: boolean }) {
       <group ref={cage}>
         <mesh rotation={[0.26, 0.42, -0.18]}>
           <icosahedronGeometry args={[1.48, 1]} />
-          <meshBasicMaterial color="#c3a8ff" wireframe transparent opacity={0.18} />
+          <meshBasicMaterial
+            color={darkMode ? '#c3a8ff' : '#6955a7'}
+            wireframe
+            transparent
+            opacity={darkMode ? (hovered ? 0.34 : 0.2) : hovered ? 0.48 : 0.31}
+          />
         </mesh>
         <mesh rotation={[-0.38, 0.2, 0.44]}>
           <octahedronGeometry args={[1.62, 0]} />
-          <meshBasicMaterial color="#f6a4e9" wireframe transparent opacity={0.2} />
+          <meshBasicMaterial
+            color={darkMode ? '#f6a4e9' : '#9a5488'}
+            wireframe
+            transparent
+            opacity={darkMode ? (hovered ? 0.34 : 0.2) : hovered ? 0.48 : 0.3}
+          />
         </mesh>
       </group>
 
@@ -48,8 +79,8 @@ function CrystalCore({ active }: { active: boolean }) {
         <mesh>
           <dodecahedronGeometry args={[0.96, 0]} />
           <meshPhysicalMaterial
-            color="#b08aff"
-            emissive="#6835b8"
+            color={darkMode ? '#b08aff' : '#7c63dc'}
+            emissive={darkMode ? '#6835b8' : '#30206e'}
             emissiveIntensity={0.3}
             roughness={0.1}
             metalness={0.32}
@@ -64,7 +95,7 @@ function CrystalCore({ active }: { active: boolean }) {
         <mesh scale={0.7} rotation={[0.38, -0.22, 0.16]}>
           <icosahedronGeometry args={[0.96, 1]} />
           <meshPhysicalMaterial
-            color="#f3dfff"
+            color={darkMode ? '#f3dfff' : '#ebe3ff'}
             emissive="#a343ce"
             emissiveIntensity={0.26}
             roughness={0.1}
@@ -78,11 +109,20 @@ function CrystalCore({ active }: { active: boolean }) {
         </mesh>
         <mesh scale={1.025} rotation={[-0.16, 0.28, 0.48]}>
           <dodecahedronGeometry args={[0.96, 0]} />
-          <meshBasicMaterial color="#fff1ff" wireframe transparent opacity={0.4} />
+          <meshBasicMaterial
+            color={darkMode ? '#fff1ff' : '#42377d'}
+            wireframe
+            transparent
+            opacity={darkMode ? 0.4 : 0.56}
+          />
         </mesh>
         <mesh rotation={[0.34, 0.54, -0.16]}>
           <torusGeometry args={[1.15, 0.012, 8, 180]} />
-          <meshBasicMaterial color="#a8d8ff" transparent opacity={0.68} />
+          <meshBasicMaterial
+            color={darkMode ? '#a8d8ff' : '#536caf'}
+            transparent
+            opacity={darkMode ? 0.68 : 0.82}
+          />
         </mesh>
       </group>
     </group>
@@ -96,6 +136,8 @@ function Orbit({
   color,
   tube,
   active,
+  hovered,
+  darkMode,
 }: {
   radius: number;
   speed: number;
@@ -103,18 +145,24 @@ function Orbit({
   color: string;
   tube: number;
   active: boolean;
+  hovered: boolean;
+  darkMode: boolean;
 }) {
   const orbit = useRef<Group>(null);
   useFrame((_, delta) => {
     if (active && orbit.current)
-      orbit.current.rotation.y += Math.min(delta, 0.04) * speed;
+      orbit.current.rotation.y += Math.min(delta, 0.04) * speed * (hovered ? 1.8 : 1);
   });
 
   return (
     <group ref={orbit} rotation={tilt}>
       <mesh>
         <torusGeometry args={[radius, tube, 8, 240]} />
-        <meshBasicMaterial color={color} transparent opacity={0.56} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={darkMode ? (hovered ? 0.76 : 0.52) : hovered ? 0.88 : 0.68}
+        />
       </mesh>
       <mesh position={[radius, 0, 0]} rotation={[0.25, 0.4, 0.1]}>
         <octahedronGeometry args={[0.11, 0]} />
@@ -130,12 +178,21 @@ function Orbit({
   );
 }
 
-function OrbitingModules({ active }: { active: boolean }) {
+function OrbitingModules({
+  active,
+  hovered,
+  darkMode,
+}: {
+  active: boolean;
+  hovered: boolean;
+  darkMode: boolean;
+}) {
   const modules = useRef<Group>(null);
   useFrame(({ clock }, delta) => {
     if (!active || !modules.current) return;
-    modules.current.rotation.y += Math.min(delta, 0.04) * 0.12;
-    modules.current.rotation.x = Math.sin(clock.elapsedTime * 0.22) * 0.08;
+    modules.current.rotation.y += Math.min(delta, 0.04) * (hovered ? 0.3 : 0.12);
+    modules.current.rotation.x =
+      Math.sin(clock.elapsedTime * (hovered ? 0.52 : 0.22)) * 0.08;
   });
 
   return (
@@ -143,6 +200,7 @@ function OrbitingModules({ active }: { active: boolean }) {
       {orbitingObjects.map((object, index) => (
         <group
           key={object.color}
+          scale={hovered ? 1.12 : 1}
           position={[
             Math.cos((index / orbitingObjects.length) * Math.PI * 2) * object.radius,
             Math.sin(index * 1.4) * 0.42,
@@ -158,7 +216,11 @@ function OrbitingModules({ active }: { active: boolean }) {
               <octahedronGeometry args={[object.size, 0]} />
             )}
             <meshPhysicalMaterial
-              color={object.color}
+              color={
+                darkMode
+                  ? object.color
+                  : ['#b96739', '#5267bc', '#a04f91', '#367f76'][index]
+              }
               emissive={object.color}
               emissiveIntensity={0.3}
               roughness={0.18}
@@ -169,7 +231,13 @@ function OrbitingModules({ active }: { active: boolean }) {
           </mesh>
           <mesh position={[0, -object.size * 2.1, 0]}>
             <sphereGeometry args={[0.025, 12, 12]} />
-            <meshBasicMaterial color={object.color} />
+            <meshBasicMaterial
+              color={
+                darkMode
+                  ? object.color
+                  : ['#b96739', '#5267bc', '#a04f91', '#367f76'][index]
+              }
+            />
           </mesh>
         </group>
       ))}
@@ -177,7 +245,7 @@ function OrbitingModules({ active }: { active: boolean }) {
   );
 }
 
-function StarField({ active }: { active: boolean }) {
+function StarField({ active, darkMode }: { active: boolean; darkMode: boolean }) {
   const points = useRef<Points>(null);
   const positions = useMemo(() => {
     const values = new Float32Array(560 * 3);
@@ -209,7 +277,7 @@ function StarField({ active }: { active: boolean }) {
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        color="#c9bbff"
+        color={darkMode ? '#c9bbff' : '#7465ae'}
         size={0.018}
         transparent
         opacity={0.72}
@@ -220,7 +288,15 @@ function StarField({ active }: { active: boolean }) {
   );
 }
 
-function SceneContents({ active }: { active: boolean }) {
+function SceneContents({
+  active,
+  hovered,
+  darkMode,
+}: {
+  active: boolean;
+  hovered: boolean;
+  darkMode: boolean;
+}) {
   return (
     <>
       <ambientLight intensity={0.65} />
@@ -239,40 +315,54 @@ function SceneContents({ active }: { active: boolean }) {
         penumbra={0.8}
         position={[-1, 4, 4]}
       />
-      <StarField active={active} />
+      <StarField active={active} darkMode={darkMode} />
       <Orbit
         radius={2.02}
         tube={0.009}
         speed={0.1}
         tilt={[1.1, 0.18, -0.36]}
-        color="#e7a7f2"
+        color={darkMode ? '#e7a7f2' : '#8b4f9d'}
         active={active}
+        hovered={hovered}
+        darkMode={darkMode}
       />
       <Orbit
         radius={2.26}
         tube={0.007}
         speed={-0.075}
         tilt={[0.45, 0.8, 0.76]}
-        color="#89b9ff"
+        color={darkMode ? '#89b9ff' : '#4e67a8'}
         active={active}
+        hovered={hovered}
+        darkMode={darkMode}
       />
       <Orbit
         radius={1.82}
         tube={0.006}
         speed={0.14}
         tilt={[1.42, -0.7, 0.22]}
-        color="#b7a1ff"
+        color={darkMode ? '#b7a1ff' : '#6851a7'}
         active={active}
+        hovered={hovered}
+        darkMode={darkMode}
       />
-      <OrbitingModules active={active} />
-      <CrystalCore active={active} />
+      <OrbitingModules active={active} hovered={hovered} darkMode={darkMode} />
+      <CrystalCore active={active} hovered={hovered} darkMode={darkMode} />
     </>
   );
 }
 
-export default function ForgeScene({ active = true }: { active?: boolean }) {
+export default function ForgeScene({
+  active = true,
+  darkMode = true,
+}: {
+  active?: boolean;
+  darkMode?: boolean;
+}) {
+  const [hovered, setHovered] = useState(false);
   return (
     <Canvas
+      className="forge-canvas"
       aria-hidden="true"
       camera={{ position: [0, 0, 7.8], fov: 42 }}
       dpr={[1, 1.4]}
@@ -280,12 +370,14 @@ export default function ForgeScene({ active = true }: { active?: boolean }) {
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
       performance={{ min: 0.7 }}
       fallback={null}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0);
         gl.info.autoReset = true;
       }}
     >
-      <SceneContents active={active} />
+      <SceneContents active={active} hovered={hovered} darkMode={darkMode} />
     </Canvas>
   );
 }
