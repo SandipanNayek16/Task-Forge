@@ -591,7 +591,11 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <main id="main-content" tabIndex={-1}>
-        <header className="topbar">
+        <header
+          className={
+            'topbar' + (location.pathname === '/dashboard' ? ' topbar-dashboard' : '')
+          }
+        >
           <button
             className="mobile-nav-toggle"
             aria-label="Open navigation"
@@ -805,6 +809,7 @@ function Dashboard() {
     p = useLoad<Project[]>('/projects'),
     projectStats = useLoad<ProjectStats[]>('/projects/summary'),
     { user } = useContext(Auth),
+    [newProjectOpen, setNewProjectOpen] = useState(false),
     [exporting, setExporting] = useState(false),
     [exportError, setExportError] = useState('');
   async function exportBackup() {
@@ -823,117 +828,47 @@ function Dashboard() {
       setExporting(false);
     }
   }
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-  const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
-  const statIcons: Record<string, ReactNode> = {
-    total_projects: <FolderKanban aria-hidden="true" />,
-    active_projects: <Activity aria-hidden="true" />,
-    total_tasks: <Layers3 aria-hidden="true" />,
-    completed_tasks: <CheckCircle2 aria-hidden="true" />,
-    pending_tasks: <Clock3 aria-hidden="true" />,
-  };
+  const currentDate = new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }).format(new Date());
+  const summary = [
+    {
+      label: 'Active projects',
+      value: s.data?.active_projects ?? 0,
+      caption: 'Across your workspace',
+      icon: <FolderKanban aria-hidden="true" />,
+      tone: 'projects',
+    },
+    {
+      label: 'Open tasks',
+      value: s.data?.pending_tasks ?? 0,
+      caption: 'Ready for a next step',
+      icon: <Layers3 aria-hidden="true" />,
+      tone: 'tasks',
+    },
+    {
+      label: 'Completed',
+      value: s.data?.completed_tasks ?? 0,
+      caption: 'This workspace',
+      icon: <CheckCircle2 aria-hidden="true" />,
+      tone: 'completed',
+    },
+  ];
+  const statsByProject = new Map(
+    (projectStats.data || []).map((entry) => [entry.project_id, entry]),
+  );
   return (
-    <>
-      <section className="welcome-panel">
-        <div className="welcome-copy">
-          <div className="welcome-kicker">
-            <Sparkles size={14} aria-hidden="true" /> YOUR WORKSPACE, IN RHYTHM
-          </div>
-          <h1>
-            {greeting}, {firstName}
-            <span>.</span>
-          </h1>
-          <p>Here’s what’s moving across your workspace. Keep the momentum going.</p>
-          <Link className="welcome-link" to="/projects">
-            Explore your projects <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+    <div className="dashboard-page">
+      <section className="dashboard-overview-head">
+        <div>
+          <p className="dashboard-date">{currentDate}</p>
+          <h1>A clear view of what’s moving.</h1>
         </div>
-        <div
-          className="welcome-art"
-          aria-hidden="true"
-          onPointerMove={trackWelcomeMotion}
-          onPointerLeave={resetPointerMotion}
-        >
-          <div className="welcome-art-glow" />
-          <svg className="welcome-orbit" viewBox="0 0 360 260" fill="none">
-            <ellipse
-              cx="182"
-              cy="132"
-              rx="143"
-              ry="54"
-              transform="rotate(-28 182 132)"
-              stroke="url(#orbitA)"
-              strokeWidth="1.2"
-            />
-            <ellipse
-              cx="182"
-              cy="132"
-              rx="108"
-              ry="83"
-              transform="rotate(34 182 132)"
-              stroke="url(#orbitB)"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M81 185c42-37 80-44 116-20 38 25 65 24 91-3"
-              stroke="url(#orbitC)"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <circle cx="270" cy="73" r="5" fill="#b8afff" />
-            <circle cx="82" cy="178" r="3.5" fill="#ed76d4" />
-            <circle cx="233" cy="208" r="3" fill="#a99dff" />
-            <defs>
-              <linearGradient
-                id="orbitA"
-                x1="39"
-                x2="330"
-                y1="90"
-                y2="165"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#a59aff" stopOpacity=".12" />
-                <stop offset=".55" stopColor="#b1a6ff" stopOpacity=".78" />
-                <stop offset="1" stopColor="#ed76d4" stopOpacity=".14" />
-              </linearGradient>
-              <linearGradient
-                id="orbitB"
-                x1="70"
-                x2="297"
-                y1="206"
-                y2="57"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#ed76d4" stopOpacity=".15" />
-                <stop offset=".56" stopColor="#a89eff" stopOpacity=".66" />
-                <stop offset="1" stopColor="#a99dff" stopOpacity=".15" />
-              </linearGradient>
-              <linearGradient
-                id="orbitC"
-                x1="81"
-                x2="288"
-                y1="161"
-                y2="160"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#ed76d4" stopOpacity="0" />
-                <stop offset=".48" stopColor="#ed76d4" />
-                <stop offset="1" stopColor="#b7a8ff" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div className="orbit-core">
-            <Layers3 size={30} strokeWidth={1.4} />
-          </div>
-          <div className="floating-note note-one">
-            <span className="note-dot" /> Focus on what matters
-          </div>
-          <div className="floating-note note-two">
-            <CheckCircle2 size={14} /> Small steps, big progress
-          </div>
-        </div>
+        <button onClick={() => setNewProjectOpen(true)}>
+          <Plus size={16} aria-hidden="true" /> New project
+        </button>
       </section>
       <Notice
         error={
@@ -943,53 +878,124 @@ function Dashboard() {
           exportError
         }
       />
+      {newProjectOpen && (
+        <ProjectDialog
+          onClose={() => setNewProjectOpen(false)}
+          onSave={() => {
+            setNewProjectOpen(false);
+            p.reload();
+            s.reload();
+            projectStats.reload();
+          }}
+        />
+      )}
       {s.data ? (
-        <div className="stats">
-          {Object.entries(s.data).map(([k, v], index) => (
-            <article key={k} style={{ animationDelay: `${index * 65}ms` }}>
-              <div className="metric-top">
-                <span>{label(k)}</span>
-                <span className={'metric-icon metric-' + k}>
-                  {statIcons[k] || <Activity aria-hidden="true" />}
-                </span>
+        <div className="dashboard-stat-strip">
+          {summary.map((item, index) => (
+            <article
+              className={'dashboard-stat dashboard-stat-' + item.tone}
+              key={item.label}
+              style={{ animationDelay: `${index * 75}ms` }}
+            >
+              <div className="dashboard-stat-label">
+                <span>{item.label}</span>
+                {item.icon}
               </div>
-              <strong>{v}</strong>
-              <span className="metric-caption">
-                {k === 'completed_tasks'
-                  ? 'Across all projects'
-                  : k === 'pending_tasks'
-                    ? 'Ready for a next step'
-                    : 'In your workspace'}
-              </span>
+              <strong>{item.value}</strong>
+              <span className="dashboard-stat-caption">{item.caption}</span>
             </article>
           ))}
         </div>
       ) : (
         !s.error && <Loading />
       )}
-      <div className="section-heading">
+      <div className="dashboard-projects-heading">
         <div>
-          <p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p>
+          <p className="eyebrow">YOUR WORK, AT A GLANCE</p>
           <h2>Recent projects</h2>
         </div>
-        <button
-          className="secondary"
-          onClick={exportBackup}
-          disabled={exporting || !user}
-        >
-          <Download size={15} aria-hidden="true" />{' '}
-          {exporting ? 'Preparing…' : 'Export backup'}
-        </button>
+        <div className="dashboard-project-actions">
+          <button
+            className="secondary"
+            onClick={exportBackup}
+            disabled={exporting || !user}
+          >
+            <Download size={15} aria-hidden="true" />{' '}
+            {exporting ? 'Preparing…' : 'Export backup'}
+          </button>
+          <Link className="dashboard-view-all" to="/projects">
+            View all <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-      {p.data ? (
-        <ProjectCards
-          projects={p.data.slice(0, 6)}
-          stats={projectStats.errorStatus === 404 ? undefined : projectStats.data || []}
-        />
+      {p.data?.length ? (
+        <div className="dashboard-project-list">
+          {p.data.slice(0, 6).map((project, index) => {
+            const stats = statsByProject.get(project.id);
+            const progress =
+              stats && stats.total_tasks > 0
+                ? Math.round((stats.completed_tasks / stats.total_tasks) * 100)
+                : 0;
+            return (
+              <Link
+                className="dashboard-project-row"
+                key={project.id}
+                to={'/projects/' + encodeURIComponent(project.id)}
+                style={{ animationDelay: `${index * 55}ms` }}
+              >
+                <span className={'dashboard-project-mark project-tone-' + (index % 4)}>
+                  {project.name.trim().slice(0, 1).toUpperCase() || <FolderKanban />}
+                </span>
+                <span className="dashboard-project-name">
+                  <strong>{project.name}</strong>
+                  <small>
+                    {project.description || 'A clear space for the work ahead.'}
+                  </small>
+                </span>
+                <span className="dashboard-project-activity">
+                  {stats ? `${stats.total_tasks} tasks` : 'Loading tasks'}
+                  <small>
+                    {stats?.latest_task_update
+                      ? `Updated ${formatDate(stats.latest_task_update)}`
+                      : stats?.total_tasks === 0
+                        ? 'No activity yet'
+                        : 'In this project'}
+                  </small>
+                </span>
+                <span
+                  className="dashboard-project-progress"
+                  role="progressbar"
+                  aria-label={`${project.name} completion`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                  aria-valuetext={
+                    stats?.total_tasks ? `${progress}% complete` : 'No tasks to complete'
+                  }
+                >
+                  <span style={{ width: `${progress}%` }} />
+                </span>
+                <span className="dashboard-project-percent">
+                  {stats?.total_tasks ? `${progress}%` : '—'}
+                </span>
+                <ArrowUpRight
+                  className="dashboard-project-arrow"
+                  size={16}
+                  aria-hidden="true"
+                />
+              </Link>
+            );
+          })}
+        </div>
+      ) : p.data ? (
+        <Empty>
+          <strong>No projects yet</strong>
+          <p>Create a project to give your work a clear home.</p>
+        </Empty>
       ) : (
         !p.error && <Loading />
       )}
-    </>
+    </div>
   );
 }
 function ProjectCards({
