@@ -31,6 +31,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
+import ParticleText from './ParticleText';
 const ForgeScene = lazy(() => import('./ForgeScene'));
 
 function MagneticLink({
@@ -366,6 +367,7 @@ export default function LandingPage() {
               <span /> A MORE THOUGHTFUL WAY TO WORK
             </motion.p>
             <motion.h1
+              aria-label="Turn complexity into clarity."
               initial={reduce || !opening ? false : { opacity: 1 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
@@ -373,9 +375,34 @@ export default function LandingPage() {
               <span className="hero-title-mask">
                 <span className="hero-title-line">Turn complexity</span>
               </span>
-              <span className="hero-title-mask">
+              <span className="hero-title-mask hero-title-particle-mask">
                 <span className="hero-title-line">
-                  into <em>clarity.</em>
+                  into{' '}
+                  <em className="hero-particle-word">
+                    <ParticleText
+                      text="clarity."
+                      particleSize={2}
+                      density={4}
+                      color="currentColor"
+                      highlightColor="#ff5a36"
+                      highlightMode="motion"
+                      shape="circle"
+                      intro="gather"
+                      scatter={96}
+                      gatherDuration={1400}
+                      stagger={320}
+                      clickBurst
+                      burstStrength={1}
+                      pointerRepel={34}
+                      repelRadius={116}
+                      idleDrift={0.28}
+                      trigger="hover"
+                      fontSize="inherit"
+                      fontWeight={560}
+                      fontFamily="inherit"
+                      glow
+                    />
+                  </em>
                 </span>
               </span>
             </motion.h1>

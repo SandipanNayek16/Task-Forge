@@ -4680,9 +4680,72 @@ dd {
   padding-bottom: 0.06em;
   margin-bottom: -0.06em;
 }
+.hero-title-particle-mask {
+  overflow: visible;
+}
 .hero-title-line {
   display: inline-block;
   transform-origin: 50% 100%;
+}
+.hero-particle-word {
+  display: inline-block;
+  overflow: visible;
+  color: var(--land-accent);
+  font-style: normal;
+  vertical-align: baseline;
+}
+.particle-text {
+  position: relative;
+  display: inline-grid;
+  min-height: 1.08em;
+  place-items: center;
+  line-height: 1.08;
+  vertical-align: baseline;
+  white-space: nowrap;
+  touch-action: pan-y;
+  cursor: default;
+}
+.particle-text-label {
+  grid-area: 1 / 1;
+  display: block;
+  color: transparent;
+  text-align: center;
+  white-space: inherit;
+}
+.particle-text-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.particle-text:focus-visible {
+  outline: 2px solid var(--land-accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.particle-text-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.particle-text[data-particle-fallback='true'] .particle-text-label {
+  color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle-text-label {
+    color: currentColor;
+  }
+  .particle-text-canvas {
+    display: none;
+  }
 }
 .landing[data-opening='true'] .hero-note {
   animation: opening-line 600ms 590ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -5976,6 +6039,13 @@ body > #root > .not-found .not-found-secondary {
   font-weight: 520;
   letter-spacing: -0.075em;
   line-height: 0.92;
+}
+
+@media (min-width: 1001px) and (max-width: 1440px) {
+  .landing-hero h1 {
+    max-width: none;
+    font-size: clamp(60px, 6.2vw, 86px);
+  }
 }
 
 .landing em {
