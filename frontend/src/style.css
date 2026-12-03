@@ -6349,7 +6349,12 @@ body > #root > .not-found .not-found-secondary {
   overflow: hidden;
   pointer-events: none;
   opacity: 0.72;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, #000 44%, transparent 82%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 46%,
+    #000 8%,
+    #000 44%,
+    transparent 82%
+  );
   mask-image: radial-gradient(ellipse at 50% 46%, #000 8%, #000 44%, transparent 82%);
 }
 
