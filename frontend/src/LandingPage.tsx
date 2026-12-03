@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -31,7 +31,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import ForgeScene from './ForgeScene';
+const ForgeScene = lazy(() => import('./ForgeScene'));
 
 function MagneticLink({
   to,
@@ -66,14 +66,58 @@ function MagneticLink({
 }
 
 function ForgeEngine() {
+  const host = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [supported, setSupported] = useState(false);
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (
+      typeof WebGLRenderingContext === 'undefined' &&
+      typeof WebGL2RenderingContext === 'undefined'
+    )
+      return;
+
+    const canvas = document.createElement('canvas');
+    let context: WebGLRenderingContext | WebGL2RenderingContext | null = null;
+    try {
+      context = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    } catch {
+      context = null;
+    }
+    const available = Boolean(context);
+    (context as WebGLRenderingContext | WebGL2RenderingContext | null)
+      ?.getExtension('WEBGL_lose_context')
+      ?.loseContext();
+    setSupported(available);
+
+    if (!available || !host.current) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: '160px 0px', threshold: 0.01 },
+    );
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       className="forge-engine"
+      ref={host}
       role="img"
-      aria-label="Abstract sculptural rendering of focused work in motion"
+      aria-label="A rotating, iridescent 3D crystal surrounded by moving orbital rings and satellites"
     >
-      <ForgeScene active={!reduce} />
+      <div className="forge-engine-fallback" aria-hidden="true" />
+      {visible && supported && (
+        <Suspense fallback={null}>
+          <ForgeScene active={!reduce} />
+        </Suspense>
+      )}
       <span className="forge-caption">
         <i /> BUILT FOR THE WORK IN MOTION
       </span>
