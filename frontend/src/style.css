@@ -7043,17 +7043,75 @@ aside a.active {
   }
 }
 
-/* Rich ambient depth for the landing page's middle chapters. */
-.landing :is(.product-showcase, .features-section, .workflow-section, .security-section) {
+/* One continuous atmosphere carries the middle chapters into one another. */
+.landing-middle {
   position: relative;
   isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 14% 12%, #c7baff66, transparent 28%),
+    radial-gradient(ellipse at 86% 37%, #e6c8f55c, transparent 30%),
+    radial-gradient(ellipse at 20% 68%, #c2d5ff5e, transparent 31%),
+    radial-gradient(ellipse at 82% 90%, #dbc8ff66, transparent 33%),
+    linear-gradient(
+      180deg,
+      #f1effa 0%,
+      #f8f7fc 28%,
+      #f0effa 52%,
+      #f6f5fc 76%,
+      #eeedf8 100%
+    );
+  background-size: 100% 100%;
+}
+
+.landing-dark .landing-middle {
+  background:
+    radial-gradient(ellipse at 14% 12%, #32286c88, transparent 30%),
+    radial-gradient(ellipse at 86% 37%, #61215d66, transparent 32%),
+    radial-gradient(ellipse at 20% 68%, #213d806b, transparent 32%),
+    radial-gradient(ellipse at 82% 90%, #42286870, transparent 34%),
+    linear-gradient(
+      180deg,
+      #0d0f20 0%,
+      #090b17 28%,
+      #121126 52%,
+      #101827 76%,
+      #0b0d1b 100%
+    );
+}
+
+.landing-shards-layer {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.landing-shards {
+  position: absolute;
+  inset: 0;
+  opacity: 0.64;
+}
+
+.landing-dark .landing-shards {
+  opacity: 0.72;
+}
+
+.landing :is(.product-showcase, .features-section, .workflow-section, .security-section) {
+  position: relative;
+  background: transparent !important;
 }
 
 .landing
   :is(.product-showcase, .features-section, .workflow-section, .security-section)
   > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .landing
@@ -7097,56 +7155,6 @@ aside a.active {
   background-size: 74px 74px;
   mask-image: radial-gradient(ellipse at 70% 42%, #000 4%, transparent 75%);
   animation: landing-grid-drift 42s linear infinite;
-}
-
-.landing:not(.landing-dark) .product-showcase {
-  background:
-    radial-gradient(ellipse at 50% 0%, #e3d9ff75, transparent 55%),
-    linear-gradient(180deg, #f1effa, #f8f7fc 82%);
-}
-
-.landing:not(.landing-dark) .features-section {
-  background:
-    radial-gradient(ellipse at 4% 48%, #d6dcff66, transparent 35%),
-    radial-gradient(ellipse at 96% 60%, #f1dafa73, transparent 38%), #f8f7fc;
-}
-
-.landing:not(.landing-dark) .workflow-section {
-  background:
-    radial-gradient(ellipse at 15% 10%, #d6ccffb3, transparent 48%),
-    radial-gradient(ellipse at 91% 90%, #c9d9ff99, transparent 45%),
-    linear-gradient(130deg, #eeebf8, #f4f1fb 54%, #e9edf8);
-}
-
-.landing:not(.landing-dark) .security-section {
-  background:
-    radial-gradient(ellipse at 8% 65%, #e0d9ff80, transparent 36%),
-    radial-gradient(ellipse at 94% 30%, #d3defe80, transparent 34%);
-}
-
-.landing-dark .product-showcase {
-  background:
-    radial-gradient(ellipse at 53% 0%, #322b6840, transparent 58%),
-    linear-gradient(180deg, #0d0f20, #090b17 82%);
-}
-
-.landing-dark .features-section {
-  background:
-    radial-gradient(ellipse at 5% 46%, #5142a32c, transparent 35%),
-    radial-gradient(ellipse at 96% 60%, #8c28632b, transparent 38%), #090b17;
-}
-
-.landing-dark .workflow-section {
-  background:
-    radial-gradient(ellipse at 12% 5%, #56429d55, transparent 48%),
-    radial-gradient(ellipse at 92% 92%, #253d8652, transparent 44%),
-    linear-gradient(130deg, #141329, #111426 55%, #101827);
-}
-
-.landing-dark .security-section {
-  background:
-    radial-gradient(ellipse at 8% 65%, #402b7b35, transparent 36%),
-    radial-gradient(ellipse at 94% 30%, #284a8133, transparent 34%);
 }
 
 @keyframes landing-ambient-drift {
