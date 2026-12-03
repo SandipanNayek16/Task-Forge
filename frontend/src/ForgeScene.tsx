@@ -274,7 +274,7 @@ export default function ForgeScene({ active = true }: { active?: boolean }) {
   return (
     <Canvas
       aria-hidden="true"
-      camera={{ position: [0, 0, 6.15], fov: 38 }}
+      camera={{ position: [0, 0, 7.8], fov: 42 }}
       dpr={[1, 1.4]}
       frameloop={active ? 'always' : 'demand'}
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
