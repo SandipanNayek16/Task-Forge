@@ -1,190 +1,291 @@
-function ForgeScene({ active = true }: { active?: boolean }) {
+import { useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import type { Group, Points } from 'three';
+
+const orbitingObjects = [
+  { radius: 2.02, speed: 0.17, size: 0.17, color: '#f5a66b', shape: 'octahedron' },
+  { radius: 2.3, speed: -0.11, size: 0.12, color: '#8c9cff', shape: 'dodecahedron' },
+  { radius: 1.83, speed: 0.23, size: 0.095, color: '#e78ddd', shape: 'icosahedron' },
+  { radius: 2.45, speed: -0.08, size: 0.1, color: '#8ee4db', shape: 'octahedron' },
+] as const;
+
+function CrystalCore({ active }: { active: boolean }) {
+  const sculpture = useRef<Group>(null);
+  const cage = useRef<Group>(null);
+
+  useFrame(({ clock, pointer }, delta) => {
+    if (!active) return;
+    const elapsed = Math.min(delta, 0.04);
+    if (sculpture.current) {
+      sculpture.current.rotation.y += elapsed * 0.16;
+      sculpture.current.rotation.x += elapsed * 0.055;
+      sculpture.current.rotation.y +=
+        (pointer.x * 0.36 - sculpture.current.rotation.y) * elapsed * 0.62;
+      sculpture.current.rotation.x +=
+        (-pointer.y * 0.24 - sculpture.current.rotation.x) * elapsed * 0.62;
+      sculpture.current.position.y = Math.sin(clock.elapsedTime * 0.7) * 0.08;
+    }
+    if (cage.current) {
+      cage.current.rotation.y -= elapsed * 0.075;
+      cage.current.rotation.x = Math.sin(clock.elapsedTime * 0.35) * 0.12;
+    }
+  });
+
   return (
-    <svg
-      aria-hidden="true"
-      className={`forge-scene ${active ? '' : 'is-paused'}`}
-      viewBox="0 0 640 640"
-      fill="none"
-      focusable="false"
-    >
-      <defs>
-        <radialGradient id="forge-aura-gradient">
-          <stop stopColor="var(--land-accent)" stopOpacity=".28" />
-          <stop offset=".58" stopColor="#b966e6" stopOpacity=".11" />
-          <stop offset="1" stopColor="#b966e6" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient
-          id="forge-core-gradient"
-          x1="218"
-          y1="214"
-          x2="410"
-          y2="424"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#fff" stopOpacity=".96" />
-          <stop offset=".28" stopColor="var(--land-accent)" />
-          <stop offset=".74" stopColor="#9869e7" />
-          <stop offset="1" stopColor="#472d8e" />
-        </linearGradient>
-        <linearGradient
-          id="forge-facet-gradient"
-          x1="300"
-          y1="270"
-          x2="372"
-          y2="386"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#fff" stopOpacity=".74" />
-          <stop offset="1" stopColor="#c4a3ff" stopOpacity=".08" />
-        </linearGradient>
-        <linearGradient id="forge-node-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#fff" />
-          <stop offset=".46" stopColor="#d8b9ff" />
-          <stop offset="1" stopColor="#8b66ed" />
-        </linearGradient>
-        <filter
-          id="forge-soft-glow"
-          x="100"
-          y="100"
-          width="440"
-          height="440"
-          colorInterpolationFilters="sRGB"
-          filterUnits="userSpaceOnUse"
-        >
-          <feGaussianBlur stdDeviation="24" />
-        </filter>
-        <filter
-          id="forge-core-shadow"
-          x="204"
-          y="208"
-          width="232"
-          height="244"
-          colorInterpolationFilters="sRGB"
-          filterUnits="userSpaceOnUse"
-        >
-          <feDropShadow
-            dx="0"
-            dy="18"
-            stdDeviation="16"
-            floodColor="#7656d9"
-            floodOpacity=".28"
+    <group>
+      <group ref={cage}>
+        <mesh rotation={[0.26, 0.42, -0.18]}>
+          <icosahedronGeometry args={[1.48, 1]} />
+          <meshBasicMaterial color="#c3a8ff" wireframe transparent opacity={0.18} />
+        </mesh>
+        <mesh rotation={[-0.38, 0.2, 0.44]}>
+          <octahedronGeometry args={[1.62, 0]} />
+          <meshBasicMaterial color="#f6a4e9" wireframe transparent opacity={0.2} />
+        </mesh>
+      </group>
+
+      <group ref={sculpture} rotation={[0.12, 0.18, -0.08]} scale={1.16}>
+        <mesh>
+          <dodecahedronGeometry args={[0.96, 0]} />
+          <meshPhysicalMaterial
+            color="#b08aff"
+            emissive="#6835b8"
+            emissiveIntensity={0.3}
+            roughness={0.1}
+            metalness={0.32}
+            clearcoat={1}
+            clearcoatRoughness={0.06}
+            iridescence={1}
+            iridescenceIOR={1.6}
+            iridescenceThicknessRange={[220, 620]}
+            flatShading
           />
-        </filter>
-      </defs>
-
-      <circle
-        className="forge-aura"
-        cx="320"
-        cy="320"
-        r="188"
-        fill="url(#forge-aura-gradient)"
-        filter="url(#forge-soft-glow)"
-      />
-
-      <g className="forge-orbit forge-orbit-wide" transform="rotate(-28 320 320)">
-        <ellipse
-          cx="320"
-          cy="320"
-          rx="244"
-          ry="108"
-          stroke="var(--land-accent)"
-          strokeOpacity=".56"
-        />
-        <path
-          d="M94 275c55-37 116-56 183-59"
-          stroke="url(#forge-node-gradient)"
-          strokeOpacity=".78"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle cx="92" cy="320" r="5" fill="#f2b66d" />
-      </g>
-
-      <g className="forge-orbit forge-orbit-mid" transform="rotate(57 320 320)">
-        <ellipse
-          cx="320"
-          cy="320"
-          rx="202"
-          ry="72"
-          stroke="#8e9cff"
-          strokeOpacity=".52"
-        />
-        <circle cx="518" cy="320" r="4.5" fill="#94a5ff" />
-      </g>
-
-      <g className="forge-orbit forge-orbit-deep" transform="rotate(-72 320 320)">
-        <ellipse
-          cx="320"
-          cy="320"
-          rx="154"
-          ry="48"
-          stroke="#e28bd8"
-          strokeOpacity=".52"
-        />
-        <circle cx="320" cy="272" r="3.5" fill="#e28bd8" />
-      </g>
-
-      <g className="forge-satellite-field">
-        <g className="forge-satellite forge-satellite-one" transform="translate(126 196)">
-          <path d="m0-17 16 17L0 17-16 0z" fill="url(#forge-node-gradient)" />
-          <path d="m0-17 16 17H0z" fill="#fff" fillOpacity=".42" />
-          <circle cy="31" r="3.5" fill="#c7b5ff" />
-        </g>
-        <g className="forge-satellite forge-satellite-two" transform="translate(512 426)">
-          <path
-            d="m0-13 13 13L0 13-13 0z"
-            fill="#111322"
-            stroke="#9b8aff"
-            strokeWidth="1.5"
+        </mesh>
+        <mesh scale={0.7} rotation={[0.38, -0.22, 0.16]}>
+          <icosahedronGeometry args={[0.96, 1]} />
+          <meshPhysicalMaterial
+            color="#f3dfff"
+            emissive="#a343ce"
+            emissiveIntensity={0.26}
+            roughness={0.1}
+            metalness={0.48}
+            clearcoat={1}
+            clearcoatRoughness={0.04}
+            transmission={0.2}
+            thickness={1.4}
+            flatShading
           />
-          <path d="m0-13 13 13H0z" fill="#9c7cff" fillOpacity=".72" />
-          <circle cy="25" r="3" fill="#8e9cff" />
-        </g>
-        <g
-          className="forge-satellite forge-satellite-three"
-          transform="translate(458 152)"
-        >
-          <path d="m0-10 10 10L0 10-10 0z" fill="url(#forge-node-gradient)" />
-          <circle cy="20" r="2.8" fill="#f2b66d" />
-        </g>
-        <circle className="forge-particle" cx="176" cy="478" r="3" fill="#8c9aff" />
-        <circle
-          className="forge-particle forge-particle-late"
-          cx="476"
-          cy="510"
-          r="2.5"
-          fill="#d98bdb"
-        />
-      </g>
-
-      <g className="forge-core-bob" filter="url(#forge-core-shadow)">
-        <path
-          d="m320 222 91 54-12 104-79 48-79-48-12-104z"
-          fill="url(#forge-core-gradient)"
-          stroke="#fff"
-          strokeOpacity=".72"
-          strokeWidth="2"
-        />
-        <path d="m320 222 1 206-79-48-12-104z" fill="#fff" fillOpacity=".16" />
-        <path d="m320 222 91 54-91 42-91-42z" fill="url(#forge-facet-gradient)" />
-        <path d="m320 318 91-42-12 104-79 48z" fill="#fff" fillOpacity=".1" />
-        <path
-          d="m229 276 91 42 91-42M241 380l79-62 79 62"
-          stroke="#fff"
-          strokeOpacity=".45"
-          strokeWidth="1.2"
-        />
-        <path
-          d="m263 256 57-34 57 34"
-          stroke="#fff"
-          strokeOpacity=".64"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <circle cx="289" cy="274" r="5" fill="#fff" fillOpacity=".7" />
-      </g>
-    </svg>
+        </mesh>
+        <mesh scale={1.025} rotation={[-0.16, 0.28, 0.48]}>
+          <dodecahedronGeometry args={[0.96, 0]} />
+          <meshBasicMaterial color="#fff1ff" wireframe transparent opacity={0.4} />
+        </mesh>
+        <mesh rotation={[0.34, 0.54, -0.16]}>
+          <torusGeometry args={[1.15, 0.012, 8, 180]} />
+          <meshBasicMaterial color="#a8d8ff" transparent opacity={0.68} />
+        </mesh>
+      </group>
+    </group>
   );
 }
 
-export default ForgeScene;
+function Orbit({
+  radius,
+  speed,
+  tilt,
+  color,
+  tube,
+  active,
+}: {
+  radius: number;
+  speed: number;
+  tilt: [number, number, number];
+  color: string;
+  tube: number;
+  active: boolean;
+}) {
+  const orbit = useRef<Group>(null);
+  useFrame((_, delta) => {
+    if (active && orbit.current)
+      orbit.current.rotation.y += Math.min(delta, 0.04) * speed;
+  });
+
+  return (
+    <group ref={orbit} rotation={tilt}>
+      <mesh>
+        <torusGeometry args={[radius, tube, 8, 240]} />
+        <meshBasicMaterial color={color} transparent opacity={0.56} />
+      </mesh>
+      <mesh position={[radius, 0, 0]} rotation={[0.25, 0.4, 0.1]}>
+        <octahedronGeometry args={[0.11, 0]} />
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
+          emissiveIntensity={1.4}
+          metalness={0.62}
+          roughness={0.16}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function OrbitingModules({ active }: { active: boolean }) {
+  const modules = useRef<Group>(null);
+  useFrame(({ clock }, delta) => {
+    if (!active || !modules.current) return;
+    modules.current.rotation.y += Math.min(delta, 0.04) * 0.12;
+    modules.current.rotation.x = Math.sin(clock.elapsedTime * 0.22) * 0.08;
+  });
+
+  return (
+    <group ref={modules} rotation={[0.22, 0, -0.16]}>
+      {orbitingObjects.map((object, index) => (
+        <group
+          key={object.color}
+          position={[
+            Math.cos((index / orbitingObjects.length) * Math.PI * 2) * object.radius,
+            Math.sin(index * 1.4) * 0.42,
+            Math.sin((index / orbitingObjects.length) * Math.PI * 2) * object.radius,
+          ]}
+        >
+          <mesh rotation={[index * 0.6, index * 0.8, index * 0.32]}>
+            {object.shape === 'dodecahedron' ? (
+              <dodecahedronGeometry args={[object.size, 0]} />
+            ) : object.shape === 'icosahedron' ? (
+              <icosahedronGeometry args={[object.size, 0]} />
+            ) : (
+              <octahedronGeometry args={[object.size, 0]} />
+            )}
+            <meshPhysicalMaterial
+              color={object.color}
+              emissive={object.color}
+              emissiveIntensity={0.3}
+              roughness={0.18}
+              metalness={0.55}
+              clearcoat={1}
+              flatShading
+            />
+          </mesh>
+          <mesh position={[0, -object.size * 2.1, 0]}>
+            <sphereGeometry args={[0.025, 12, 12]} />
+            <meshBasicMaterial color={object.color} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function StarField({ active }: { active: boolean }) {
+  const points = useRef<Points>(null);
+  const positions = useMemo(() => {
+    const values = new Float32Array(560 * 3);
+    let seed = 419;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < values.length; i += 3) {
+      const theta = random() * Math.PI * 2;
+      const vertical = random() * 2 - 1;
+      const radius = 2.3 + random() * 2.4;
+      const planar = Math.sqrt(1 - vertical * vertical);
+      values[i] = Math.cos(theta) * planar * radius;
+      values[i + 1] = vertical * radius;
+      values[i + 2] = Math.sin(theta) * planar * radius;
+    }
+    return values;
+  }, []);
+
+  useFrame((_, delta) => {
+    if (active && points.current)
+      points.current.rotation.y += Math.min(delta, 0.04) * 0.012;
+  });
+
+  return (
+    <points ref={points}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#c9bbff"
+        size={0.018}
+        transparent
+        opacity={0.72}
+        sizeAttenuation
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+function SceneContents({ active }: { active: boolean }) {
+  return (
+    <>
+      <ambientLight intensity={0.65} />
+      <pointLight color="#ff87dc" intensity={25} distance={7} position={[2, 2.6, 2.2]} />
+      <pointLight
+        color="#778eff"
+        intensity={28}
+        distance={7}
+        position={[-2.8, -1.1, -1.8]}
+      />
+      <pointLight color="#cba8ff" intensity={12} distance={5} position={[0.2, -2.8, 2]} />
+      <spotLight
+        color="#ffffff"
+        intensity={15}
+        angle={0.55}
+        penumbra={0.8}
+        position={[-1, 4, 4]}
+      />
+      <StarField active={active} />
+      <Orbit
+        radius={2.02}
+        tube={0.009}
+        speed={0.1}
+        tilt={[1.1, 0.18, -0.36]}
+        color="#e7a7f2"
+        active={active}
+      />
+      <Orbit
+        radius={2.26}
+        tube={0.007}
+        speed={-0.075}
+        tilt={[0.45, 0.8, 0.76]}
+        color="#89b9ff"
+        active={active}
+      />
+      <Orbit
+        radius={1.82}
+        tube={0.006}
+        speed={0.14}
+        tilt={[1.42, -0.7, 0.22]}
+        color="#b7a1ff"
+        active={active}
+      />
+      <OrbitingModules active={active} />
+      <CrystalCore active={active} />
+    </>
+  );
+}
+
+export default function ForgeScene({ active = true }: { active?: boolean }) {
+  return (
+    <Canvas
+      aria-hidden="true"
+      camera={{ position: [0, 0, 6.15], fov: 38 }}
+      dpr={[1, 1.4]}
+      frameloop={active ? 'always' : 'demand'}
+      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+      performance={{ min: 0.7 }}
+      fallback={null}
+      onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
+        gl.info.autoReset = true;
+      }}
+    >
+      <SceneContents active={active} />
+    </Canvas>
+  );
+}
