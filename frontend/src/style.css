@@ -5218,3 +5218,250 @@ dd {
 .auth-proof span {
   background: #d4a879;
 }
+
+/* Landing page art direction: midnight ink, electric light, and quiet glass. */
+.landing:not(.landing-dark) {
+  --land-bg: #f5f3fb;
+  --land-surface: #eeecf6;
+  --land-ink: #181526;
+  --land-copy: #625f75;
+  --land-line: #d8d4e7;
+  --land-accent: #6955dc;
+}
+.landing-dark {
+  --land-bg: #080a17;
+  --land-surface: #101225;
+  --land-ink: #f7f5ff;
+  --land-copy: #b2b0c8;
+  --land-line: #292c49;
+  --land-accent: #c2adff;
+  background:
+    radial-gradient(ellipse at 75% 0%, #172b7640, transparent 33%),
+    var(--land-bg);
+}
+.landing-dark .landing-nav {
+  border-bottom-color: #ffffff17;
+}
+.landing-dark .landing-brand > span {
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #bd8cff, #ee76d4);
+  color: #10101d;
+  box-shadow: 0 5px 24px #9877ff35;
+}
+.landing-dark .landing-hero {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 77% 48%, #172b7655, transparent 34%),
+    radial-gradient(ellipse at 94% 16%, #90217730, transparent 28%);
+}
+.landing-dark .hero-grid {
+  opacity: 0.4;
+  background-image:
+    linear-gradient(to right, #8c73ff24 1px, transparent 1px),
+    linear-gradient(to bottom, #8c73ff24 1px, transparent 1px);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.landing-dark .landing-eyebrow {
+  color: #bca8ff;
+}
+.landing-dark .landing-eyebrow > span {
+  background: #ee76d4;
+  box-shadow: 0 0 0 4px #ee76d422, 0 0 18px #ee76d477;
+}
+.landing-dark .landing em {
+  background: linear-gradient(100deg, #b9a5ff 4%, #f07bd8 53%, #899cff 100%);
+  background-clip: text;
+  color: transparent;
+}
+.landing-dark .landing-cta {
+  background: linear-gradient(105deg, #f2c7ed, #c6c4ff);
+  box-shadow: 0 8px 28px #8e70ff30, inset 0 1px #ffffffc9;
+  color: #111020 !important;
+}
+.landing-dark .landing-cta:hover {
+  box-shadow: 0 12px 34px #d25dcb52, inset 0 1px #ffffffd9;
+}
+.landing-dark .landing-theme {
+  border-color: #ffffff2a;
+  background: #ffffff08;
+}
+.landing-dark .hero-note span {
+  background: #7b8dff20;
+  color: #aab6ff;
+}
+.landing-dark .forge-engine::before {
+  content: '';
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8e51ff2b 0%, #e144cf15 36%, transparent 72%);
+  filter: blur(18px);
+  animation: forge-aura 8s ease-in-out infinite alternate;
+}
+.landing-dark .forge-ring {
+  box-shadow: 0 0 24px #9b7aff20, inset 0 0 18px #697dff20;
+}
+.landing-dark .forge-ring-a {
+  border-color: #b393ff91;
+}
+.landing-dark .forge-ring-b {
+  border-color: #7797ff91;
+}
+.landing-dark .forge-jewel {
+  border-color: #e3d8ffbd;
+  border-radius: 32%;
+  background: linear-gradient(145deg, #ffffff2e, #ad77ff1c 42%, #90217728 76%, #ffffff08);
+  box-shadow:
+    0 0 95px #8859ff3d,
+    0 0 155px #e347cf18,
+    inset 0 0 42px #b7a5ff22,
+    inset 0 1px #ffffff6b;
+  animation: forge-jewel-float 7s ease-in-out infinite;
+}
+.landing-dark .forge-caption {
+  color: #b7b3d0;
+}
+.landing-dark .forge-caption i {
+  background: #9a8dff;
+  box-shadow: 0 0 12px #9a8dffaa;
+}
+.landing-dark .hero-index span {
+  background: linear-gradient(90deg, #9c7dff, #ed76d7);
+}
+.landing-dark .showcase-window {
+  border-radius: 18px;
+  border-color: #8b7ed83a;
+  background: linear-gradient(145deg, #171625, #10101b 70%);
+  box-shadow: 0 30px 100px #03030d99, 0 0 50px #7d5bff10;
+}
+.landing-dark .showcase-sidebar {
+  background: #0d0d18;
+}
+.landing-dark .showcase-sidebar > span.showcase-active {
+  background: #a78aff20;
+  color: #e0d8ff;
+}
+.landing-dark .showcase-greeting > span {
+  background: linear-gradient(100deg, #b08dff, #ec78d5);
+  color: #10101d;
+}
+.landing-dark .showcase-project-icon {
+  background: #453269;
+  color: #e1d5ff;
+}
+.landing-dark .showcase-project-icon.c1 {
+  background: #202d65;
+  color: #b3c2ff;
+}
+.landing-dark .showcase-project-icon.c2 {
+  background: #48264b;
+  color: #ffb3eb;
+}
+.landing-dark .showcase-bar i {
+  background: linear-gradient(90deg, #9f80ff, #ec6dd0);
+}
+.landing-dark .showcase-caption span {
+  background: #ed79d5;
+  box-shadow: 0 0 11px #ed79d580;
+}
+.landing-dark .feature-card {
+  border-color: #ffffff18;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 90% 7%, #9b59ff12, transparent 48%),
+    linear-gradient(145deg, #141321, #0e0e18 75%);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.landing-dark .feature-card:hover {
+  border-color: #aa91ff77;
+  box-shadow: 0 20px 55px #0007, 0 0 32px #855bff17;
+}
+.landing-dark .feature-card::after {
+  border-color: #a78aff86;
+}
+.landing-dark .mini-project,
+.landing-dark .mini-flow,
+.landing-dark .mini-progress {
+  filter: drop-shadow(0 6px 20px #865aff1c);
+}
+.landing-dark .workflow-progress-track {
+  background: #ffffff1c;
+}
+.landing-dark .workflow-progress-fill {
+  background: linear-gradient(180deg, #b18aff, #828bff 52%, #ed78d6);
+  box-shadow: 0 0 14px #9673ff88;
+}
+.landing-dark .workflow-step.is-active .workflow-number {
+  border-color: #a98aff;
+  background: #a98aff20;
+  color: #d4c7ff;
+  box-shadow: 0 0 22px #9872ff2c;
+}
+.landing-dark .workflow-step.is-active .workflow-state {
+  border-color: #8b91ff;
+  background: #828bff20;
+  color: #b3baff;
+}
+.landing-dark .policy-visual {
+  border-color: #a78aff38;
+  background:
+    radial-gradient(ellipse at 100% 0%, #d54db71a, transparent 37%),
+    linear-gradient(145deg, #171525, #10101b);
+  box-shadow: 0 25px 90px #0005, inset 0 1px #ffffff0c;
+}
+.landing-dark .policy-rule.current {
+  border-color: #a88cff85;
+  background: #a88cff14;
+  box-shadow: 0 0 24px #a88cff12;
+}
+.landing-dark .landing-final {
+  background:
+    radial-gradient(ellipse at 50% 50%, #9021772b, transparent 42%),
+    linear-gradient(180deg, #0c0b17, #090912);
+}
+.landing-dark .final-orbit {
+  border-color: #a68aff3b;
+  box-shadow: 0 0 75px #734fff14, inset 0 0 60px #90217718;
+}
+.landing-dark .landing-footer {
+  border-color: #ffffff17;
+  background: #080812;
+}
+@keyframes forge-aura {
+  from {
+    opacity: 0.64;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes forge-jewel-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -11px;
+  }
+}
+@media (max-width: 760px) {
+  .landing-dark .forge-engine::before {
+    opacity: 0.6;
+  }
+  .landing-dark .showcase-window {
+    box-shadow: 0 18px 50px #03030d88;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .forge-engine {
+    right: 0;
+  }
+  .forge-caption {
+    right: 22%;
+    font-size: 7px;
+  }
+}
