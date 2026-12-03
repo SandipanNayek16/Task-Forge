@@ -5236,8 +5236,7 @@ dd {
   --land-line: #292c49;
   --land-accent: #c2adff;
   background:
-    radial-gradient(ellipse at 75% 0%, #172b7640, transparent 33%),
-    var(--land-bg);
+    radial-gradient(ellipse at 75% 0%, #172b7640, transparent 33%), var(--land-bg);
 }
 .landing-dark .landing-nav {
   border-bottom-color: #ffffff17;
@@ -5267,7 +5266,9 @@ dd {
 }
 .landing-dark .landing-eyebrow > span {
   background: #ee76d4;
-  box-shadow: 0 0 0 4px #ee76d422, 0 0 18px #ee76d477;
+  box-shadow:
+    0 0 0 4px #ee76d422,
+    0 0 18px #ee76d477;
 }
 .landing-dark .landing em {
   background: linear-gradient(100deg, #b9a5ff 4%, #f07bd8 53%, #899cff 100%);
@@ -5276,11 +5277,15 @@ dd {
 }
 .landing-dark .landing-cta {
   background: linear-gradient(105deg, #f2c7ed, #c6c4ff);
-  box-shadow: 0 8px 28px #8e70ff30, inset 0 1px #ffffffc9;
+  box-shadow:
+    0 8px 28px #8e70ff30,
+    inset 0 1px #ffffffc9;
   color: #111020 !important;
 }
 .landing-dark .landing-cta:hover {
-  box-shadow: 0 12px 34px #d25dcb52, inset 0 1px #ffffffd9;
+  box-shadow:
+    0 12px 34px #d25dcb52,
+    inset 0 1px #ffffffd9;
 }
 .landing-dark .landing-theme {
   border-color: #ffffff2a;
@@ -5301,7 +5306,9 @@ dd {
   animation: forge-aura 8s ease-in-out infinite alternate;
 }
 .landing-dark .forge-ring {
-  box-shadow: 0 0 24px #9b7aff20, inset 0 0 18px #697dff20;
+  box-shadow:
+    0 0 24px #9b7aff20,
+    inset 0 0 18px #697dff20;
 }
 .landing-dark .forge-ring-a {
   border-color: #b393ff91;
@@ -5334,7 +5341,9 @@ dd {
   border-radius: 18px;
   border-color: #8b7ed83a;
   background: linear-gradient(145deg, #171625, #10101b 70%);
-  box-shadow: 0 30px 100px #03030d99, 0 0 50px #7d5bff10;
+  box-shadow:
+    0 30px 100px #03030d99,
+    0 0 50px #7d5bff10;
 }
 .landing-dark .showcase-sidebar {
   background: #0d0d18;
@@ -5376,7 +5385,9 @@ dd {
 }
 .landing-dark .feature-card:hover {
   border-color: #aa91ff77;
-  box-shadow: 0 20px 55px #0007, 0 0 32px #855bff17;
+  box-shadow:
+    0 20px 55px #0007,
+    0 0 32px #855bff17;
 }
 .landing-dark .feature-card::after {
   border-color: #a78aff86;
@@ -5409,7 +5420,9 @@ dd {
   background:
     radial-gradient(ellipse at 100% 0%, #d54db71a, transparent 37%),
     linear-gradient(145deg, #171525, #10101b);
-  box-shadow: 0 25px 90px #0005, inset 0 1px #ffffff0c;
+  box-shadow:
+    0 25px 90px #0005,
+    inset 0 1px #ffffff0c;
 }
 .landing-dark .policy-rule.current {
   border-color: #a88cff85;
@@ -5423,7 +5436,9 @@ dd {
 }
 .landing-dark .final-orbit {
   border-color: #a68aff3b;
-  box-shadow: 0 0 75px #734fff14, inset 0 0 60px #90217718;
+  box-shadow:
+    0 0 75px #734fff14,
+    inset 0 0 60px #90217718;
 }
 .landing-dark .landing-footer {
   border-color: #ffffff17;
