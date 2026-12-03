@@ -237,9 +237,9 @@ export default function LandingPage() {
   });
   const [dark, setDark] = useState(() => {
     try {
-      return localStorage.getItem('taskforge-theme') === 'dark';
+      return localStorage.getItem('taskforge-theme') !== 'light';
     } catch {
-      return false;
+      return true;
     }
   });
   const [menuOpen, setMenuOpen] = useState(false);
