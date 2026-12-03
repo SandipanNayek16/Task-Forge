@@ -815,7 +815,6 @@ export default function LandingPage() {
         </div>
 
         <section className="landing-final">
-          <div className="final-orbit" aria-hidden="true" />
           <p className="landing-eyebrow">MAKE THE NEXT MOVE COUNT</p>
           <div className="landing-final-heading" role="heading" aria-level={2}>
             <ParticleText

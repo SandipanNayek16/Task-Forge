@@ -3946,19 +3946,6 @@ dd {
   color: #d4d4cb !important;
   font-size: 10px;
 }
-.final-orbit {
-  position: absolute;
-  width: 560px;
-  height: 560px;
-  border: 1px solid #ffffff12;
-  border-radius: 50%;
-  top: -42%;
-  left: 50%;
-  transform: translateX(-50%);
-  box-shadow:
-    0 0 0 56px #ffffff08,
-    0 0 0 112px #ffffff05;
-}
 .landing-footer {
   min-height: 86px;
   padding: 20px clamp(24px, 5vw, 80px);
@@ -5567,12 +5554,6 @@ dd {
     radial-gradient(ellipse at 50% 50%, #9021772b, transparent 42%),
     linear-gradient(180deg, #0c0b17, #090912);
 }
-.landing-dark .final-orbit {
-  border-color: #a68aff3b;
-  box-shadow:
-    0 0 75px #734fff14,
-    inset 0 0 60px #90217718;
-}
 .landing-dark .landing-footer {
   border-color: #ffffff17;
   background: #080812;
@@ -6325,12 +6306,6 @@ body > #root > .not-found .not-found-secondary {
 }
 .landing:not(.landing-dark) .final-signin {
   color: #e4def4 !important;
-}
-.landing:not(.landing-dark) .final-orbit {
-  border-color: #d4c6ff30;
-  box-shadow:
-    0 0 75px #b499ff16,
-    inset 0 0 60px #ac77ff16;
 }
 .landing:not(.landing-dark) .landing-footer {
   border-color: #d8d4e8;
@@ -7179,12 +7154,6 @@ aside a.active {
   content: '';
   pointer-events: none;
   background:
-    repeating-radial-gradient(
-      ellipse at 82% 26%,
-      transparent 0 78px,
-      #9b83ff18 79px 80px,
-      transparent 81px 156px
-    ),
     radial-gradient(ellipse at 18% 20%, #8a72ff36, transparent 38%),
     radial-gradient(ellipse at 82% 80%, #e46ed028, transparent 36%),
     radial-gradient(ellipse at 50% 84%, #699bff19, transparent 40%);
