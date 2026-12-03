@@ -209,13 +209,35 @@ function NotFoundPage({ authenticated = false }: { authenticated?: boolean }) {
   );
 }
 function trackPointerLight(event: React.PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse') return;
+  if (event.pointerType !== 'mouse' || event.currentTarget.closest('.motion-reduced'))
+    return;
   const bounds = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
   event.currentTarget.style.setProperty(
     '--pointer-x',
     `${event.clientX - bounds.left}px`,
   );
   event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
+  event.currentTarget.style.setProperty('--tilt-x', `${(0.5 - y) * 4}deg`);
+  event.currentTarget.style.setProperty('--tilt-y', `${(x - 0.5) * 5}deg`);
+}
+function resetPointerMotion(event: React.PointerEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty('--tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--tilt-y', '0deg');
+  event.currentTarget.style.setProperty('--art-tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--art-tilt-y', '0deg');
+  event.currentTarget.style.setProperty('--pointer-x', '50%');
+  event.currentTarget.style.setProperty('--pointer-y', '0%');
+}
+function trackWelcomeMotion(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse' || event.currentTarget.closest('.motion-reduced'))
+    return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  event.currentTarget.style.setProperty('--art-tilt-x', `${(0.5 - y) * 8}deg`);
+  event.currentTarget.style.setProperty('--art-tilt-y', `${(x - 0.5) * 10}deg`);
 }
 function AuthPage({ register = false }: { register?: boolean }) {
   const { setUser } = useContext(Auth),
@@ -828,7 +850,12 @@ function Dashboard() {
             Explore your projects <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        <div className="welcome-art" aria-hidden="true">
+        <div
+          className="welcome-art"
+          aria-hidden="true"
+          onPointerMove={trackWelcomeMotion}
+          onPointerLeave={resetPointerMotion}
+        >
           <div className="welcome-art-glow" />
           <svg className="welcome-orbit" viewBox="0 0 360 260" fill="none">
             <ellipse
@@ -983,6 +1010,7 @@ function ProjectCards({
           key={p.id}
           to={'/projects/' + p.id}
           onPointerMove={trackPointerLight}
+          onPointerLeave={resetPointerMotion}
           style={{ animationDelay: `${index * 55}ms` }}
         >
           <div className="project-card-top">
@@ -1421,6 +1449,7 @@ function SortableTaskCard({
       className={`task task-sortable${isDragging ? ' is-dragging' : ''}${celebrating ? ' task-celebrating' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       onPointerMove={trackPointerLight}
+      onPointerLeave={resetPointerMotion}
     >
       <Link
         className="task-sortable-link"
@@ -2041,6 +2070,7 @@ function TaskList({
         className={`task task-list-card task-status-${t.status}${celebrationId === t.id ? ' task-celebrating' : ''}`}
         key={t.id}
         onPointerMove={trackPointerLight}
+        onPointerLeave={resetPointerMotion}
       >
         <Link
           className="task-list-link"
