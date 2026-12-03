@@ -3046,7 +3046,7 @@ dd {
 .section-heading-large h2,
 .workflow-copy h2,
 .security-copy h2,
-.landing-final h2 {
+.landing-final-heading {
   font-family: var(--font-display);
   font-size: clamp(57px, 8vw, 112px);
   line-height: 0.96;
@@ -3908,14 +3908,19 @@ dd {
   justify-content: center;
   color: #cba37f;
 }
-.landing-final h2 {
+.landing-final-heading {
   font-size: clamp(52px, 8vw, 96px);
   margin: 24px 0 16px;
   position: relative;
   z-index: 1;
+  width: min(100%, 1120px);
+  height: 360px;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  color: inherit;
 }
-.landing-final h2 em {
-  color: #cba37f;
+.landing-final-particle {
+  min-height: 240px;
 }
 .landing-final > p:not(.landing-eyebrow) {
   color: #babdb3;
@@ -4680,72 +4685,9 @@ dd {
   padding-bottom: 0.06em;
   margin-bottom: -0.06em;
 }
-.hero-title-particle-mask {
-  overflow: visible;
-}
 .hero-title-line {
   display: inline-block;
   transform-origin: 50% 100%;
-}
-.hero-particle-word {
-  display: inline-block;
-  overflow: visible;
-  color: var(--land-accent);
-  font-style: normal;
-  vertical-align: baseline;
-}
-.particle-text {
-  position: relative;
-  display: inline-grid;
-  min-height: 1.08em;
-  place-items: center;
-  line-height: 1.08;
-  vertical-align: baseline;
-  white-space: nowrap;
-  touch-action: pan-y;
-  cursor: default;
-}
-.particle-text-label {
-  grid-area: 1 / 1;
-  display: block;
-  color: transparent;
-  text-align: center;
-  white-space: inherit;
-}
-.particle-text-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-.particle-text:focus-visible {
-  outline: 2px solid var(--land-accent);
-  outline-offset: -2px;
-  border-radius: 4px;
-}
-.particle-text-accessible {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.particle-text[data-particle-fallback='true'] .particle-text-label {
-  color: currentColor;
-}
-@media (prefers-reduced-motion: reduce) {
-  .particle-text-label {
-    color: currentColor;
-  }
-  .particle-text-canvas {
-    display: none;
-  }
 }
 .landing[data-opening='true'] .hero-note {
   animation: opening-line 600ms 590ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -6099,7 +6041,7 @@ body > #root > .not-found .not-found-secondary {
 .section-heading-large h2,
 .workflow-copy h2,
 .security-copy h2,
-.landing-final h2 {
+.landing-final-heading {
   font-size: clamp(44px, 5.7vw, 76px);
   font-weight: 500;
   letter-spacing: -0.065em;
@@ -6166,8 +6108,7 @@ body > #root > .not-found .not-found-secondary {
   .section-intro h2,
   .section-heading-large h2,
   .workflow-copy h2,
-  .security-copy h2,
-  .landing-final h2 {
+  .security-copy h2 {
     font-size: clamp(39px, 10vw, 58px);
   }
 
@@ -6355,8 +6296,7 @@ body > #root > .not-found .not-found-secondary {
     linear-gradient(135deg, #24203b, #3b2d6d 58%, #292344);
   color: #faf8ff;
 }
-.landing:not(.landing-dark) .landing-final .landing-eyebrow,
-.landing:not(.landing-dark) .landing-final h2 em {
+.landing:not(.landing-dark) .landing-final .landing-eyebrow {
   color: #d4c6ff;
   background: none;
 }
