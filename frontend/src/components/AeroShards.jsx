@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { draw, frame, init, sampler, storage, surface, target, uniforms } from 'vgpu';
 import './AeroShards.css';
 
