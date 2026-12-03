@@ -6113,8 +6113,8 @@ body > #root > .not-found .not-found-secondary {
 
 @media (max-width: 760px) {
   .landing-hero h1 {
-    max-width: 9ch;
-    font-size: clamp(54px, 13vw, 78px);
+    max-width: none;
+    font-size: clamp(36px, 11vw, 78px);
     line-height: 0.94;
   }
 

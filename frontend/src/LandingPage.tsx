@@ -392,6 +392,9 @@ export default function LandingPage() {
                       introDuration={2}
                       clickKick
                       guides={false}
+                      selection={false}
+                      labels={false}
+                      draggable={false}
                       style={{ width: '100%', height: '100%' }}
                       letterSpacing={-0.075}
                       color="currentColor"
