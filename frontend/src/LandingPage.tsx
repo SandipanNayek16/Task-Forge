@@ -1,7 +1,22 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
+import type {
+  ErrorInfo,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent,
+  ReactNode,
+} from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { LazyMotion, domAnimation, m as motion, useReducedMotion } from 'motion/react';
+import {
+  LazyMotion,
+  domAnimation,
+  m as motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -24,6 +39,38 @@ import {
 
 const ForgeScene = lazy(() => import('./ForgeScene'));
 
+function MagneticLink({
+  to,
+  className,
+  children,
+}: {
+  to: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const reduce = useReducedMotion();
+  const onPointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (reduce || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - bounds.left - bounds.width / 2;
+    const y = event.clientY - bounds.top - bounds.height / 2;
+    event.currentTarget.style.translate = `${x * 0.1}px ${y * 0.14}px`;
+  };
+  const onPointerLeave = (event: PointerEvent<HTMLAnchorElement>) => {
+    event.currentTarget.style.translate = '0 0';
+  };
+  return (
+    <Link
+      to={to}
+      className={className}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+    >
+      {children}
+    </Link>
+  );
+}
+
 class ForgeSceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -45,29 +92,34 @@ function ForgeEngine() {
   useEffect(() => {
     const canvas = document.createElement('canvas');
     let available = false;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    const capable =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(min-width: 761px) and (pointer: fine)').matches &&
+      (navigator.hardwareConcurrency || 8) > 4 &&
+      !connection?.saveData;
+    if (!capable) return;
     try {
-      available = Boolean(
-        window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')),
-      );
+      const context =
+        canvas.getContext('webgl', { powerPreference: 'low-power' }) ||
+        (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
+      available = Boolean(window.WebGLRenderingContext && context);
+      context?.getExtension('WEBGL_lose_context')?.loseContext();
     } catch {
       available = false;
     }
     setSupported(available);
     if (!available || !host.current || typeof IntersectionObserver === 'undefined')
       return;
-    let timer = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        window.clearTimeout(timer);
-        if (entry.isIntersecting) timer = window.setTimeout(() => setVisible(true), 700);
-        else setVisible(false);
+        setVisible(entry.isIntersecting);
       },
       { rootMargin: '180px 0px', threshold: 0.01 },
     );
     observer.observe(host.current);
     return () => {
-      window.clearTimeout(timer);
       observer.disconnect();
     };
   }, []);
@@ -119,12 +171,14 @@ const featureItems = [
     title: 'A workflow you can see',
     copy: 'Move work through considered stages. Spot the next step before it gets stuck.',
     art: (
-      <div className="mini-flow">
+      <div className="mini-flow" aria-hidden="true">
         <b>TO DO</b>
         <b>IN PROGRESS</b>
         <b>DONE</b>
-        <span />
-        <span />
+        <span className="mini-flow-rail" />
+        <i className="mini-flow-task">
+          <Check size={9} />
+        </i>
       </div>
     ),
     className: 'feature-workflow',
@@ -134,7 +188,11 @@ const featureItems = [
     title: 'Better work, together',
     copy: 'Make ownership and collaboration part of the work, not another meeting.',
     art: (
-      <div className="mini-people">
+      <div className="mini-people" aria-hidden="true">
+        <svg viewBox="0 0 210 70" preserveAspectRatio="none">
+          <path d="M22 35 C62 4 92 64 136 24 S182 20 192 35" />
+          <path d="M22 35 C70 62 112 4 192 35" />
+        </svg>
         <i>AM</i>
         <i>JR</i>
         <i>SK</i>
@@ -165,6 +223,18 @@ const featureItems = [
 
 export default function LandingPage() {
   const reduce = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const workflowRef = useRef<HTMLElement>(null);
+  const [opening, setOpening] = useState(() => {
+    try {
+      if (sessionStorage.getItem('taskforge-opening-seen') === 'true') return false;
+      sessionStorage.setItem('taskforge-opening-seen', 'true');
+    } catch {
+      return true;
+    }
+    return true;
+  });
   const [dark, setDark] = useState(() => {
     try {
       return localStorage.getItem('taskforge-theme') === 'dark';
@@ -174,6 +244,47 @@ export default function LandingPage() {
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const [policyStep, setPolicyStep] = useState(0);
+  const [activeStoryStep, setActiveStoryStep] = useState(0);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const forgeTilt = useTransform(heroProgress, [0, 1], [0, 9]);
+  const forgeLift = useTransform(heroProgress, [0, 1], [0, -32]);
+  const forgeScale = useTransform(heroProgress, [0, 1], [1, 0.84]);
+  const forgeFade = useTransform(heroProgress, [0, 0.82, 1], [1, 0.86, 0.12]);
+  const { scrollYProgress: showcaseProgress } = useScroll({
+    target: showcaseRef,
+    offset: ['start end', 'end start'],
+  });
+  const showcaseTilt = useSpring(
+    useTransform(showcaseProgress, [0, 0.44, 1], [8, 0, -2]),
+    { stiffness: 95, damping: 22, mass: 0.6 },
+  );
+  const showcaseLift = useTransform(showcaseProgress, [0, 0.44, 1], [46, 0, -22]);
+  const showcaseScale = useTransform(showcaseProgress, [0, 0.44, 1], [0.95, 1, 0.98]);
+  const { scrollYProgress: storyProgress } = useScroll({
+    target: workflowRef,
+    offset: ['start end', 'end start'],
+  });
+  const storyFill = useSpring(storyProgress, { stiffness: 80, damping: 24 });
+  useMotionValueEvent(storyProgress, 'change', (progress) => {
+    if (!reduce) setActiveStoryStep(Math.min(3, Math.floor(progress * 4)));
+  });
+
+  useEffect(() => {
+    if (!opening) return;
+    const interrupt = () => setOpening(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') interrupt();
+    };
+    window.addEventListener('pointerdown', interrupt, { once: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', interrupt);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [opening]);
   useEffect(() => {
     try {
       localStorage.setItem('taskforge-theme', dark ? 'dark' : 'light');
@@ -187,9 +298,45 @@ export default function LandingPage() {
     return () => window.clearInterval(id);
   }, [reduce]);
 
+  const toggleTheme = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const next = !dark;
+    const transitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+    if (reduce || !transitionDocument.startViewTransition) {
+      setDark(next);
+      return;
+    }
+    const bounds = event.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty(
+      '--theme-origin-x',
+      `${bounds.left + bounds.width / 2}px`,
+    );
+    document.documentElement.style.setProperty(
+      '--theme-origin-y',
+      `${bounds.top + bounds.height / 2}px`,
+    );
+    try {
+      const transition = transitionDocument.startViewTransition(() => {
+        flushSync(() => setDark(next));
+      });
+      void transition.finished
+        .finally(() => {
+          document.documentElement.style.removeProperty('--theme-origin-x');
+          document.documentElement.style.removeProperty('--theme-origin-y');
+        })
+        .catch(() => {});
+    } catch {
+      setDark(next);
+    }
+  };
+
   return (
     <LazyMotion features={domAnimation}>
-      <main className={`landing ${dark ? 'landing-dark' : ''}`}>
+      <main
+        className={`landing ${dark ? 'landing-dark' : ''}`}
+        data-opening={opening && !reduce}
+      >
         <nav className="landing-nav">
           <Link to="/" className="landing-brand" aria-label="TaskForge home">
             <span>
@@ -212,16 +359,16 @@ export default function LandingPage() {
             <button
               className="landing-theme"
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              onClick={() => setDark((v) => !v)}
+              onClick={toggleTheme}
             >
               {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <Link className="landing-signin" to="/login">
               Sign in
             </Link>
-            <Link className="landing-cta" to="/register">
+            <MagneticLink className="landing-cta" to="/register">
               Get started <ArrowUpRight size={15} />
-            </Link>
+            </MagneticLink>
           </div>
           <button
             className="landing-menu-toggle"
@@ -233,7 +380,7 @@ export default function LandingPage() {
           </button>
         </nav>
 
-        <section className="landing-hero">
+        <section className="landing-hero" ref={heroRef}>
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-copy">
             <motion.p
@@ -245,13 +392,18 @@ export default function LandingPage() {
               <span /> A MORE THOUGHTFUL WAY TO WORK
             </motion.p>
             <motion.h1
-              initial={reduce ? false : { opacity: 0, y: 24 }}
+              initial={reduce || !opening ? false : { opacity: 1 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.08 }}
+              transition={{ duration: 0.72, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             >
-              Turn complexity
-              <br />
-              into <em>clarity.</em>
+              <span className="hero-title-mask">
+                <span className="hero-title-line">Turn complexity</span>
+              </span>
+              <span className="hero-title-mask">
+                <span className="hero-title-line">
+                  into <em>clarity.</em>
+                </span>
+              </span>
             </motion.h1>
             <motion.p
               className="hero-description"
@@ -268,9 +420,9 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
             >
-              <Link className="landing-cta landing-cta-large" to="/register">
+              <MagneticLink className="landing-cta landing-cta-large" to="/register">
                 Start your workspace <ArrowRight size={17} />
-              </Link>
+              </MagneticLink>
               <a className="hero-secondary" href="#product">
                 Explore the workspace <ArrowDown size={15} />
               </a>
@@ -282,7 +434,21 @@ export default function LandingPage() {
               Bring focus to every next step
             </div>
           </div>
-          <ForgeEngine />
+          <motion.div
+            className="forge-scroll-layer"
+            style={
+              reduce
+                ? undefined
+                : {
+                    rotateX: forgeTilt,
+                    y: forgeLift,
+                    scale: forgeScale,
+                    opacity: forgeFade,
+                  }
+            }
+          >
+            <ForgeEngine />
+          </motion.div>
           <div className="hero-index">
             01 <span /> 04
           </div>
@@ -300,7 +466,15 @@ export default function LandingPage() {
               A connected view of projects, tasks, and the people moving them forward.
             </p>
           </div>
-          <div className="showcase-frame">
+          <motion.div
+            ref={showcaseRef}
+            className="showcase-frame"
+            style={
+              reduce
+                ? undefined
+                : { rotateX: showcaseTilt, y: showcaseLift, scale: showcaseScale }
+            }
+          >
             <div className="showcase-window">
               <div className="showcase-sidebar">
                 <div className="showcase-logo">
@@ -377,7 +551,7 @@ export default function LandingPage() {
             <p className="showcase-caption">
               <span /> Illustrative sample workspace · not customer data
             </p>
-          </div>
+          </motion.div>
         </section>
 
         <section className="features-section">
@@ -394,10 +568,31 @@ export default function LandingPage() {
               <motion.article
                 className={`feature-card ${className}`}
                 key={title}
+                onPointerMove={(event) => {
+                  if (event.pointerType !== 'mouse') return;
+                  const bounds = event.currentTarget.getBoundingClientRect();
+                  event.currentTarget.style.setProperty(
+                    '--card-pointer-x',
+                    `${event.clientX - bounds.left}px`,
+                  );
+                  event.currentTarget.style.setProperty(
+                    '--card-pointer-y',
+                    `${event.clientY - bounds.top}px`,
+                  );
+                }}
+                onPointerLeave={(event) => {
+                  event.currentTarget.style.setProperty('--card-pointer-x', '50%');
+                  event.currentTarget.style.setProperty('--card-pointer-y', '50%');
+                }}
                 initial={reduce ? false : { opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.55, delay: i * 0.05 }}
+                transition={{
+                  duration: 0.62,
+                  delay: i * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={reduce ? undefined : { y: -5, rotateX: 1.2, scale: 1.008 }}
               >
                 <div className="feature-art">{art}</div>
                 <div className="feature-text">
@@ -413,7 +608,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="workflow-section" id="workflow">
+        <section className="workflow-section" id="workflow" ref={workflowRef}>
           <div className="workflow-copy">
             <p className="landing-eyebrow">A CLEARER PATH FORWARD</p>
             <h2>
@@ -430,6 +625,12 @@ export default function LandingPage() {
             </Link>
           </div>
           <div className="workflow-steps">
+            <div className="workflow-progress-track" aria-hidden="true">
+              <motion.span
+                className="workflow-progress-fill"
+                style={{ scaleY: reduce ? 1 : storyFill }}
+              />
+            </div>
             {[
               ['01', 'Plan', 'Set a clear direction.'],
               ['02', 'Organize', 'Give every task a home.'],
@@ -437,12 +638,17 @@ export default function LandingPage() {
               ['04', 'Complete', 'Close the loop with confidence.'],
             ].map(([n, title, copy], i) => (
               <motion.div
-                className="workflow-step"
+                className={`workflow-step ${activeStoryStep === i ? 'is-active' : ''}`}
+                aria-current={activeStoryStep === i ? 'step' : undefined}
                 key={n}
                 initial={reduce ? false : { opacity: 0, x: 16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.45, delay: i * 0.1 }}
+                transition={{
+                  duration: 0.48,
+                  delay: reduce ? 0 : i * 0.075,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               >
                 <span className="workflow-number">{n}</span>
                 <div>
@@ -526,9 +732,9 @@ export default function LandingPage() {
             Bring your projects into focus and give your team room to do its best work.
           </p>
           <div>
-            <Link className="landing-cta landing-cta-large" to="/register">
+            <MagneticLink className="landing-cta landing-cta-large" to="/register">
               Get started <ArrowRight size={17} />
-            </Link>
+            </MagneticLink>
             <Link className="final-signin" to="/login">
               Already have an account? Sign in
             </Link>
