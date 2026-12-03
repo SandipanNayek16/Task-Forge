@@ -14,7 +14,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           'three-engine': ['three'],
-          'react-three': ['@react-three/fiber'],
         },
       },
       onwarn(warning, defaultHandler) {
