@@ -5970,6 +5970,15 @@ body > #root > .not-found .not-found-secondary {
     font-size: clamp(54px, 7vw, 72px);
     line-height: 0.96;
   }
+
+  .section-intro {
+    grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+    column-gap: 35px;
+  }
+
+  .section-intro h2 {
+    font-size: clamp(40px, 5vw, 54px);
+  }
 }
 
 @media (max-width: 760px) {
