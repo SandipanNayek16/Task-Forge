@@ -2,13 +2,13 @@
 
 ## Current state
 
-The TaskForge landing and workspace transformation is merged to `main`; the light palette and hover-reactive Forge Engine are live on the production frontend. This audit has also identified missing browser security headers, a Docker build-time Nginx DNS issue, and Windows line-ending friction in the formatter. The current audit branch is addressing those findings; they are not live until its changes are merged and deployed.
+The TaskForge landing/workspace design and the final security hardening are merged to `main`. The light palette and hover-reactive Forge Engine are live, and the production frontend now sends the configured browser security headers. Docker proxy DNS and local Compose port conflicts are fixed; the Windows formatter check is stable.
 
-Local checks for the current audit pass: frontend formatting, 4 frontend tests, TypeScript/Vite production build, backend tests (29 passed, the PostgreSQL-only test skipped locally), `npm audit` (0 findings), `pip-audit` (0 findings), `pip check`, Compose configuration, and Nginx image syntax validation. Full PostgreSQL regression and Docker jobs passed in GitHub Actions for the preceding production commit. The deferred 3D chunk remains about 896 kB minified (240 kB gzip) and triggers Vite's advisory.
+Local checks passed: frontend formatting, 4 frontend tests, TypeScript/Vite production build, backend tests (29 passed; the PostgreSQL-only test skipped locally), `npm audit` (0 findings), `pip-audit` (0 findings), `pip check`, Compose configuration, and both Docker image builds. GitHub Actions run [47097398469](https://github.com/SandipanNayek16/Task-Forge/actions/runs/47097398469) passed the frontend, PostgreSQL-backed backend, and Docker jobs after merge. The deferred 3D chunk remains about 896 kB minified (240 kB gzip) and triggers Vite's advisory.
 
-The production frontend and its same-origin API proxy return HTTP 200 for `/` and `/api/v1/health`; `/api/v1/auth/me` correctly returns 401 when unauthenticated. HSTS is present. The deployment record cannot be read through the Vercel connector because it requires reauthentication, so public endpoint checks are used for deployment verification.
+Production was checked on 2026-12-03. The frontend and direct Render API health endpoints return HTTP 200; the proxied API health endpoint also returns 200 with `Cache-Control: no-store`. `/api/v1/auth/me` correctly returns 401 when unauthenticated. The frontend now returns CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and HSTS. GitHub's Vercel check passed and the live response confirms deployment, but the Vercel deployment record itself cannot be read because its connector requires reauthentication. A successful production sign-in and refresh-cookie inspection remain unverified because no designated test-account credentials were available.
 
-Historical UI and production checks are retained below for context. No production account, database record, or credential was used during this audit.
+Historical UI and production checks are retained below for context. No production account or database record was changed during this audit.
 
 ## Historical UI transformation verification (2026-12-02)
 
@@ -75,4 +75,5 @@ The current local audits report no known frontend or backend vulnerabilities. `n
 
 - Review Neon Free usage and establish an appropriate backup plan before relying on the service for critical production data.
 - If a separately held backup or provider snapshot of the earlier workspace is found, validate it before restoring into a separate branch or database. The earlier workspace data remains unrecovered.
-- The Vercel connector still requires reauthentication to inspect deployment metadata; public endpoint and browser behavior checks pass.
+- Sign in with a designated production test account and verify the refresh cookie includes `Secure`, `HttpOnly`, `SameSite=Strict`, and the expected path. No account credential was available for this audit.
+- The Vercel connector still requires reauthentication to inspect deployment metadata; GitHub's Vercel check and the live response headers confirm the production frontend is deployed.
