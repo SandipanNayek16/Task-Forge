@@ -88,8 +88,13 @@ function CrystalCore({
             clearcoatRoughness={0.06}
             iridescence={1}
             iridescenceIOR={1.6}
-            iridescenceThicknessRange={[220, 620]}
             flatShading
+            onUpdate={(material) =>
+              Object.assign(material, {
+                iridescenceThicknessMinimum: 220,
+                iridescenceThicknessMaximum: 620,
+              })
+            }
           />
         </mesh>
         <mesh scale={0.7} rotation={[0.38, -0.22, 0.16]}>
